@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Zefania XML, the shape used by most downloadable .xml Bibles. -->
+<XMLBIBLE type="x-bible">
+  <INFORMATION>
+    <title>American Standard Version (sample)</title>
+    <identifier>ASV</identifier>
+    <language>eng</language>
+  </INFORMATION>
+  <BIBLEBOOK number="1" name="Genesis">
+    <CHAPTER cnumber="1">
+      <VERS number="1">In the beginning God created the heavens and the earth.</VERS>
+      <VERS number="2">And the earth was waste and void; and darkness was upon the face of the deep: and the Spirit of God moved upon the face of the waters.</VERS>
+      <VERS number="3">And God said, Let there be light: and there was light.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK number="19" name="Psalms">
+    <CHAPTER cnumber="23">
+      <VERS number="1">Jehovah is my shepherd; I shall not want.</VERS>
+      <VERS number="2">He maketh me to lie down in green pastures; He leadeth me beside still waters.</VERS>
+      <VERS number="3">He restoreth my soul; He guideth me in the paths of righteousness for his name&rsquo;s sake.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK number="43" name="John">
+    <CHAPTER cnumber="3">
+      <VERS number="16">For God so loved the world, that he gave his only begotten Son, that whosoever believeth on him should not perish, but have eternal life.</VERS>
+      <VERS number="17">For God sent not the Son into the world to judge the world; but that the world should be saved through him.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+</XMLBIBLE>

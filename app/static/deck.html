@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPH MEDIA — Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/api/fonts/styles">
+  <script>
+    /* Icon Theme paints the first frame: the saved hue is applied before the
+       stylesheet renders, then deck.js confirms it from /api/settings. */
+    try {
+      document.documentElement.dataset.iconTheme =
+        window.localStorage.getItem("tph-icon-theme") || "amber";
+    } catch (err) { /* private mode — the default theme stands */ }
+  </script>
+  <link rel="stylesheet" href="/static/css/deck.css?v=19">
+</head>
+<body data-nav="slides">
+
+<svg class="svg-sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0l8.57-3.91a1 1 0 0 0 0-1.83Z"/>
+      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+    </symbol>
+    <symbol id="i-present" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="14" rx="2"/>
+      <path d="M8 21h8M12 17v4"/>
+      <circle cx="12" cy="8.2" r="1.7"/>
+      <path d="M8.9 12.8c.4-1.5 1.6-2.4 3.1-2.4s2.7.9 3.1 2.4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="9" cy="9" r="2"/>
+      <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="14" height="14" rx="2"/>
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+    </symbol>
+    <symbol id="i-front" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="13" height="13" rx="2"/>
+      <rect x="8" y="8" width="13" height="13" rx="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="2"/>
+      <rect x="3" y="3" width="13" height="13" rx="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M21 6H3M15 12H3M17 18H3"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M21 6H3M17 12H7M19 18H5"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M21 6H3M21 12H9M21 18H7"/></symbol>
+    <symbol id="i-align-top" viewBox="0 0 24 24"><path d="M4 3h16"/><rect x="8" y="7" width="8" height="12" rx="1.5"/></symbol>
+    <symbol id="i-align-middle" viewBox="0 0 24 24"><path d="M4 12h16"/><rect x="8" y="6" width="8" height="12" rx="1.5"/></symbol>
+    <symbol id="i-align-bottom" viewBox="0 0 24 24"><path d="M4 21h16"/><rect x="8" y="5" width="8" height="12" rx="1.5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>
+    </symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="i-book-plus" viewBox="0 0 24 24">
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+      <path d="M9 7h6M12 4v6"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.53.85l11.9-7.5a1 1 0 0 0 0-1.7L8.53 3.65A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></symbol>
+    <symbol id="i-textbox" viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5c-1.7-2.5-5-4-9-4Z"/>
+      <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="9.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="14" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-transition" viewBox="0 0 24 24"><path d="M3 8h12M15 8l-3-3M15 8l-3 3"/><path d="M21 16H9M9 16l3-3M9 16l3 3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M8 6h13M8 12h13M8 18h13"/>
+      <circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-list-ordered" viewBox="0 0 24 24">
+      <path d="M10 6h11M10 12h11M10 18h11"/>
+      <path d="M4 6h1v4M4 10h2"/>
+      <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24">
+      <path d="M12 7v14"/>
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+      <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24">
+      <path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/>
+      <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></symbol>
+    <symbol id="i-both" viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="9" y="10" width="13" height="10" rx="2"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24">
+      <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>
+    </symbol>
+    <symbol id="i-gradient" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 14"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M7 21h10M12 16v5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></symbol>
+    <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-3v10l-4-3z"/></symbol>
+    <symbol id="i-media" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-main">
+    <a class="brand" href="/"><span class="logo">TPH</span> MEDIA <span id="app-version" class="muted ver"></span></a>
+
+    <div class="svc-bar">
+      <div class="svc-combo" id="svc-combo">
+        <button type="button" class="svc-select svc-combo-btn" id="svc-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Current service">
+          <span class="svc-combo-label" id="svc-select-label">— New service —</span>
+          <span class="svc-combo-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="svc-combo-list" id="svc-combo-list" role="listbox" hidden></div>
+        <select id="svc-select" class="svc-select-native" aria-label="Current service" tabindex="-1" hidden></select>
+      </div>
+      <button type="button" class="icon-btn" id="svc-new" title="New service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="icon-btn" id="svc-rename" title="Rename service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button type="button" class="icon-btn" id="svc-dup" title="Duplicate service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <button type="button" class="icon-btn danger" id="svc-del" title="Delete service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+      <a href="/settings" class="btn small" id="btn-settings" title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></a>
+    </div>
+
+    <div class="top-right">
+      <span id="online" class="dot" title="checking…"></span>
+    </div>
+  </div>
+
+  <nav class="nav topbar-nav" data-app-nav aria-label="Workspace"></nav>
+</header>
+
+<main class="wrap wide full deck-page">
+  <section id="decksView" class="decks-view">
+    <div class="decks-toolbar">
+      <label class="decks-search">
+        <svg><use href="#i-search"/></svg>
+        <input id="deckSearch" type="search" placeholder="Search decks…" autocomplete="off" spellcheck="false" aria-label="Search decks">
+      </label>
+      <div class="decks-toolbar-actions">
+        <button id="deckFilterBtn" class="icon-btn" type="button" title="Filter and sort decks" aria-haspopup="menu" aria-label="Filter and sort decks">
+          <svg><use href="#i-filter"/></svg>
+        </button>
+        <button id="newDeckTop" class="icon-btn accent" type="button" title="New deck" aria-label="New deck">
+          <svg><use href="#i-plus"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="decks-meta">
+      <button id="deckSortBtn" class="decks-sort" type="button" aria-haspopup="menu">
+        <span id="deckSortLabel">Updated</span><svg><use href="#i-sort"/></svg>
+      </button>
+      <span id="deckCount" class="decks-count">0 of 0 decks</span>
+    </div>
+
+    <div class="decks-hint" id="decksHint">
+      <svg><use href="#i-stack"/></svg>
+      <span id="decksHintText">Double-click or press + to add to “Untitled service”</span>
+    </div>
+
+    <div id="decksEmpty" class="empty-state">
+      <div class="empty-icon"><svg><use href="#i-present"/></svg></div>
+      <h2>No slide decks yet</h2>
+      <p>Create slide decks like a PowerPoint presentation.</p>
+      <button id="newDeckBtn" class="btn btn-primary" type="button">
+        <svg><use href="#i-plus"/></svg>New Deck
+      </button>
+    </div>
+
+    <div id="decksGrid" class="decks-grid hidden"></div>
+    <div id="decksNoMatch" class="decks-no-match hidden">No decks match that search.</div>
+  </section>
+</main>
+
+<section id="editor" class="editor hidden" aria-label="Slide deck editor">
+  <header class="editor-head">
+    <div class="title-row">
+      <div class="deck-title-wrap">
+        <span class="deck-icon"><svg><use href="#i-present"/></svg></span>
+        <input id="deckTitle" class="deck-title" placeholder="Deck title" autocomplete="off">
+      </div>
+      <input id="deckDesc" class="deck-desc" placeholder="Optional description" autocomplete="off">
+      <button id="closeEditor" class="icon-btn" data-tip="Close editor" type="button"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="tags-row">
+      <span class="tags-label">TAGS</span>
+      <div id="tagList" class="tag-list"></div>
+      <input id="tagInput" class="tag-input" placeholder="Add tag..." autocomplete="off">
+    </div>
+  </header>
+
+  <div class="editor-body">
+    <aside class="slides-panel">
+      <div class="slides-head">
+        <span>SLIDES (<span id="slideCount">1</span>)</span>
+        <button id="addSlideBtn" class="icon-btn accent small" data-tip="New slide" type="button"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div id="slideList" class="slide-list"></div>
+    </aside>
+
+    <section class="canvas-col">
+      <div class="canvas-toolbar">
+        <div class="pager">
+          <button id="prevSlide" class="icon-btn small" type="button"><svg><use href="#i-chevron-left"/></svg></button>
+          <span id="pagerLabel">1 / 1</span>
+          <button id="nextSlide" class="icon-btn small" type="button"><svg><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <div class="tool-group">
+          <button id="addTextBtn" class="tool wide" data-tip="Add textbox" type="button"><span class="tool-a">A</span>Textbox</button>
+          <button id="addImageBtn" class="tool" data-tip="Insert image" type="button"><svg><use href="#i-image"/></svg></button>
+          <button id="addMediaBtn" class="tool" data-tip="Insert media" type="button"><svg><use href="#i-folder"/></svg></button>
+          <span class="tool-sep"></span>
+          <button id="dupObjBtn" class="tool" data-tip="Duplicate" type="button"><svg><use href="#i-copy"/></svg></button>
+          <button id="frontObjBtn" class="tool" data-tip="Bring to front" type="button"><svg><use href="#i-front"/></svg></button>
+          <button id="backObjBtn" class="tool" data-tip="Send to back" type="button"><svg><use href="#i-back"/></svg></button>
+          <button id="alignObjLeft" class="tool" data-tip="Align left" type="button"><svg><use href="#i-align-left"/></svg></button>
+          <button id="alignObjCenter" class="tool" data-tip="Align center" type="button"><svg><use href="#i-align-center"/></svg></button>
+          <button id="alignObjRight" class="tool" data-tip="Align right" type="button"><svg><use href="#i-align-right"/></svg></button>
+          <button id="alignObjTop" class="tool" data-tip="Align top" type="button"><svg><use href="#i-align-top"/></svg></button>
+          <button id="alignObjMiddle" class="tool" data-tip="Align middle" type="button"><svg><use href="#i-align-middle"/></svg></button>
+          <button id="alignObjBottom" class="tool" data-tip="Align bottom" type="button"><svg><use href="#i-align-bottom"/></svg></button>
+          <button id="objUpBtn" class="tool" data-tip="Move forward" type="button"><svg><use href="#i-arrow-up"/></svg></button>
+          <button id="objDownBtn" class="tool" data-tip="Move backward" type="button"><svg><use href="#i-arrow-down"/></svg></button>
+          <button id="delObjBtn" class="tool danger" data-tip="Delete" type="button"><svg><use href="#i-trash"/></svg></button>
+          <span class="tool-sep"></span>
+          <button id="undoBtn" class="tool" data-tip="Undo (Ctrl+Z)" type="button"><svg><use href="#i-undo"/></svg></button>
+          <button id="redoBtn" class="tool" data-tip="Redo (Ctrl+Y)" type="button"><svg><use href="#i-redo"/></svg></button>
+          <span class="tool-sep"></span>
+          <button id="scriptureBtn" class="tool" data-tip="Insert Bible verses as slides" type="button"><svg><use href="#i-book-plus"/></svg></button>
+          <button id="toggleInspectorBtn" class="tool" data-tip="Toggle inspector" type="button"><svg><use href="#i-panel"/></svg></button>
+        </div>
+      </div>
+
+      <div id="canvasScroll" class="canvas-scroll">
+        <div id="stageWrap" class="stage-wrap">
+          <div id="stage" class="stage">
+            <div id="stageBg" class="stage-bg"></div>
+            <div id="objectsLayer" class="objects-layer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bgBar" class="bg-bar collapsed">
+        <button id="bgToggle" class="bg-collapse" type="button">
+          <svg class="bg-chev"><use href="#i-chevron-up"/></svg>
+          <span class="bg-collapsed-label">BACKGROUND &amp; TRANSITION</span>
+        </button>
+        <div class="bg-items">
+          <button class="bg-chip" data-pop="bg" type="button">
+            <span class="swatch bg-swatch" id="bgSwatch"></span>
+            <span class="chip-label">Background</span>
+            <span class="chip-value" id="bgValue">#FFFFFF</span>
+            <svg class="chev"><use href="#i-chevron-up"/></svg>
+          </button>
+          <span class="bg-sep"></span>
+          <button class="bg-chip" data-pop="adjust" type="button">
+            <svg class="chip-icon"><use href="#i-sliders"/></svg>
+            <span class="chip-value" id="adjustValue">Off</span>
+            <svg class="chev"><use href="#i-chevron-up"/></svg>
+          </button>
+          <span class="bg-sep"></span>
+          <button class="bg-chip" data-pop="transition" type="button">
+            <svg class="chip-icon"><use href="#i-half"/></svg>
+            <span class="chip-label">Transition</span>
+            <span class="chip-value" id="durationValue">Inherit, 180 ms</span>
+            <svg class="chev"><use href="#i-chevron-up"/></svg>
+          </button>
+          <span class="bg-sep"></span>
+          <button class="bg-chip" data-pop="apply" type="button">
+            <svg class="chip-icon purple"><use href="#i-layers"/></svg>
+            <span class="chip-label">Applies to</span>
+            <span class="chip-value" id="applyValue">This slide</span>
+            <svg class="chev"><use href="#i-chevron-up"/></svg>
+          </button>
+        </div>
+        <div id="bgPopover" class="bg-popover hidden"></div>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector">
+      <div class="inspector-tabs">
+        <button id="collapseInspector" class="icon-btn tiny" data-tip="Collapse panel" type="button"><svg><use href="#i-panel"/></svg></button>
+        <button class="tab active" data-tab="style" type="button">Style</button>
+        <button class="tab" data-tab="motion" type="button">Motion</button>
+        <button class="tab" data-tab="notes" type="button">Notes</button>
+      </div>
+
+      <div class="inspector-scroll">
+        <div id="tab-style" class="tab-panel">
+          <div class="align-row">
+            <button class="mini-btn" data-align="left" data-tip="Align text left" type="button"><svg><use href="#i-align-left"/></svg></button>
+            <button class="mini-btn" data-align="center" data-tip="Align text center" type="button"><svg><use href="#i-align-center"/></svg></button>
+            <button class="mini-btn" data-align="right" data-tip="Align text right" type="button"><svg><use href="#i-align-right"/></svg></button>
+            <span class="mini-sep"></span>
+            <button class="mini-btn" data-valign="top" data-tip="Align text top" type="button"><svg><use href="#i-align-top"/></svg></button>
+            <button class="mini-btn" data-valign="middle" data-tip="Align text middle" type="button"><svg><use href="#i-align-middle"/></svg></button>
+            <button class="mini-btn" data-valign="bottom" data-tip="Align text bottom" type="button"><svg><use href="#i-align-bottom"/></svg></button>
+            <span class="mini-sep"></span>
+            <button id="inspObjUp" class="mini-btn" data-tip="Move forward" type="button"><svg><use href="#i-arrow-up"/></svg></button>
+            <button id="inspObjDown" class="mini-btn" data-tip="Move backward" type="button"><svg><use href="#i-arrow-down"/></svg></button>
+          </div>
+
+          <div class="section-title">Text Styling <span class="muted small">(at caret)</span></div>
+
+          <div class="field"><label>Font</label>
+            <!-- options are filled from the fonts installed on this
+                 computer (deck.js populateDeckFonts); Inter stands until
+                 that list arrives -->
+            <select id="fontSelect" class="control">
+              <option value="Inter">Inter</option>
+            </select>
+          </div>
+          <div class="field"><label>Color</label>
+            <label class="swatch"><input type="color" id="textColor" value="#1a1f36"></label>
+            <span class="swatch-hex" id="textColorHex">#1A1F36</span>
+          </div>
+          <div class="field"><label>Size</label><div class="num"><input type="number" id="fontSize" min="8" max="240" value="64"><span>px</span></div></div>
+          <div class="field"><label>Line</label><div class="num"><input type="number" id="lineHeight" step="0.05" min="0.5" max="4" value="1.35"><span>&times;</span></div></div>
+          <div class="field"><label>Spacing</label><div class="num"><input type="number" id="letterSpacing" min="-10" max="40" value="0"><span>px</span></div></div>
+          <div class="field"><label>Style</label>
+            <div class="btn-row">
+              <button id="styleUnderline" class="mini-btn styled" data-tip="Underline" type="button"><u>U</u></button>
+              <button id="styleBold" class="mini-btn styled" data-tip="Bold" type="button"><b>B</b></button>
+              <button id="styleItalic" class="mini-btn styled" data-tip="Italic" type="button"><i>I</i></button>
+              <button id="styleBullets" class="mini-btn" data-tip="Bullet list" type="button"><svg><use href="#i-list"/></svg></button>
+              <button id="styleNumbered" class="mini-btn" data-tip="Numbered list" type="button"><svg><use href="#i-list-ordered"/></svg></button>
+            </div>
+          </div>
+          <div class="field"><label>Case</label>
+            <div class="btn-row" id="caseBtns">
+              <button class="mini-btn case" data-case="uppercase" type="button">ABC</button>
+              <button class="mini-btn case" data-case="capitalize" type="button">Abc</button>
+              <button class="mini-btn case active" data-case="none" type="button">Ab.</button>
+              <button class="mini-btn case" data-case="lowercase" type="button">abc</button>
+            </div>
+          </div>
+
+          <div class="accordions">
+            <div class="acc" data-fx="shadow">
+              <button class="acc-head" type="button"><span>Shadow</span><span class="acc-toggle">+</span></button>
+              <div class="acc-body hidden">
+                <div class="field"><label>Strength</label>
+                  <div class="fx-seg" data-fx-strength="shadow">
+                    <button data-strength="soft" type="button">Soft</button>
+                    <button data-strength="medium" type="button">Medium</button>
+                    <button data-strength="strong" type="button">Strong</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="acc" data-fx="glow">
+              <button class="acc-head" type="button"><span>Text Glow</span><span class="acc-toggle">+</span></button>
+              <div class="acc-body hidden">
+                <div class="field"><label>Strength</label>
+                  <div class="fx-seg" data-fx-strength="glow">
+                    <button data-strength="soft" type="button">Soft</button>
+                    <button data-strength="medium" type="button">Medium</button>
+                    <button data-strength="strong" type="button">Strong</button>
+                  </div>
+                </div>
+                <div class="field"><label>Glow Color</label><label class="swatch sm"><input type="color" data-k="color" value="#ffffff"></label></div>
+                <div class="fx-swatches" data-fx-colors="glow">
+                  <button data-fx-color="#ffffff" style="background:#ffffff" type="button" title="White"></button>
+                  <button data-fx-color="#22d3ee" style="background:#22d3ee" type="button" title="Cyan"></button>
+                  <button data-fx-color="#3ddc97" style="background:#3ddc97" type="button" title="Green"></button>
+                  <button data-fx-color="#5a8dee" style="background:#5a8dee" type="button" title="Blue"></button>
+                  <button data-fx-color="#a06bfa" style="background:#a06bfa" type="button" title="Purple"></button>
+                  <button data-fx-color="#f5c451" style="background:#f5c451" type="button" title="Yellow"></button>
+                  <button data-fx-color="#ff8fa3" style="background:#ff8fa3" type="button" title="Pink"></button>
+                </div>
+              </div>
+            </div>
+            <div class="acc" data-fx="outline">
+              <button class="acc-head" type="button"><span>Outline</span><span class="acc-toggle">+</span></button>
+              <div class="acc-body hidden">
+                <div class="field"><label>Width</label>
+                  <select class="control" data-k="width">
+                    <option value="1">1px</option>
+                    <option value="1.5">1.5px</option>
+                    <option value="2">2px</option>
+                    <option value="3">3px</option>
+                    <option value="4">4px</option>
+                    <option value="6">6px</option>
+                    <option value="8">8px</option>
+                  </select>
+                </div>
+                <div class="field"><label>Color</label><label class="swatch sm"><input type="color" data-k="color" value="#000000"></label></div>
+              </div>
+            </div>
+            <div class="acc" data-fx="background">
+              <button class="acc-head" type="button"><span>Text Background</span><span class="acc-toggle">+</span></button>
+              <div class="acc-body hidden">
+                <div class="field"><label>Color</label><label class="swatch sm"><input type="color" data-k="color" value="#f5c451"></label></div>
+                <div class="field"><label>Padding</label><div class="num"><input type="number" data-k="padding" value="8"><span>px</span></div></div>
+                <div class="field"><label>Radius</label><div class="num"><input type="number" data-k="radius" value="6"><span>px</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-motion" class="tab-panel hidden">
+          <div class="section-title">Animation</div>
+          <p class="hint">Hover to preview on the slide, click to use.</p>
+          <div class="segmented two" id="animDirection">
+            <button class="active" data-dir="in" type="button">In</button>
+            <button data-dir="out" type="button">Out</button>
+          </div>
+          <div id="animChips" class="chips"></div>
+          <div class="section-title timing-title">Timing</div>
+          <div class="field"><label>Speed</label>
+            <select id="animSpeed" class="control">
+              <option value="fast">Fast (0.3s)</option>
+              <option value="medium" selected>Medium (0.6s)</option>
+              <option value="slow">Slow (1s)</option>
+            </select>
+          </div>
+          <div class="field"><label>Custom</label><div class="num"><input type="number" id="animCustom" min="0" step="0.1" placeholder="Auto"><span>s</span></div></div>
+          <div class="field"><label>Play</label>
+            <select id="animPlay" class="control">
+              <option value="once">Once</option>
+              <option value="loop">Loop</option>
+              <option value="alternate">Alternate</option>
+            </select>
+          </div>
+          <div class="field"><label>Auto-next</label><div class="num"><input type="number" id="animAutoNext" min="0" value="0"><span>s</span></div></div>
+        </div>
+
+        <div id="tab-notes" class="tab-panel hidden">
+          <div class="section-title">Presenter notes</div>
+          <textarea id="notesInput" class="notes-input" placeholder="Private cue text, stage display only"></textarea>
+        </div>
+      </div>
+
+      <div class="apply-all">
+        <div class="apply-label">APPLY TO ALL SLIDES</div>
+        <div class="apply-btns">
+          <button data-apply="style" type="button"><svg><use href="#i-palette"/></svg>Style</button>
+          <button data-apply="align" type="button"><svg><use href="#i-align-center"/></svg>Alignment</button>
+          <button data-apply="case" type="button"><span class="case-a">A</span>Case</button>
+          <button data-apply="position" type="button"><svg><use href="#i-textbox"/></svg>Text Box</button>
+          <button data-apply="animation" type="button"><svg><use href="#i-play"/></svg>Animation</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="status-bar">
+    <div class="shortcuts">
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Enter</kbd>New slide</span>
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd>Undo</span>
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Y</kbd>Redo</span>
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>B</kbd>Bold</span>
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>L</kbd>Bullets</span>
+      <span><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd>Save</span>
+      <span><kbd>Esc</kbd>Close</span>
+    </div>
+    <div class="status-right">
+      <span id="dirtyLabel" class="dirty-label"><span class="dot warn"></span>Unsaved changes</span>
+      <button id="cancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+      <button id="saveBtn" class="btn btn-primary" type="button">Save Deck</button>
+    </div>
+  </footer>
+</section>
+
+<div id="scriptureModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scriptureTitle">
+  <div class="modal-card">
+    <header class="modal-head">
+      <div class="modal-title">
+        <span class="scripture-badge"><svg><use href="#i-book-plus"/></svg></span>
+        <h2 id="scriptureTitle">Insert Scripture</h2>
+      </div>
+      <button id="closeScripture" class="icon-btn" type="button" aria-label="Close Scripture"><svg><use href="#i-x"/></svg></button>
+    </header>
+
+    <div class="modal-body">
+      <label class="modal-label" for="scriptureReference">REFERENCE</label>
+      <input id="scriptureReference" class="text-input" placeholder="e.g. John 3:16 or John 3:16-17" autocomplete="off" spellcheck="false">
+
+      <label class="modal-label" for="scriptureVersion">VERSION</label>
+      <select id="scriptureVersion" class="text-input" aria-label="Bible version">
+        <option value="">Loading Bible versions…</option>
+      </select>
+
+      <label class="check-row"><input id="scripturePerVerse" type="checkbox" checked> Each verse as a separate slide</label>
+      <label class="check-row"><input id="scriptureIncludeRef" type="checkbox" checked> Include reference on each slide</label>
+
+      <div id="scriptureError" class="form-error hidden"></div>
+    </div>
+
+    <footer class="modal-foot">
+      <button id="cancelScripture" class="btn btn-ghost" type="button">Cancel</button>
+      <button id="insertScripture" class="btn btn-primary" type="button"><svg><use href="#i-plus"/></svg>Insert</button>
+    </footer>
+  </div>
+</div>
+
+<div id="discardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="discardTitle">
+  <div class="modal-card discard-card">
+    <header class="modal-head">
+      <h2 id="discardTitle">Discard Changes</h2>
+    </header>
+    <div class="modal-body">
+      <p class="discard-text">You have unsaved changes. Close without saving?</p>
+    </div>
+    <footer class="modal-foot">
+      <button id="discardKeep" class="btn btn-ghost" type="button">Keep Editing</button>
+      <button id="discardConfirm" class="btn btn-danger" type="button">Discard</button>
+    </footer>
+  </div>
+</div>
+
+<div id="countdownModal" class="modal cd-modal hidden" role="dialog" aria-modal="true" aria-label="Countdown settings">
+  <div class="cd-card">
+    <div class="cd-tabs" role="tablist">
+      <button class="cd-tab active" data-cdtab="timer" type="button" role="tab"><svg class="cd-ic orange"><use href="#i-timer"/></svg>Timer</button>
+      <button class="cd-tab" data-cdtab="text" type="button" role="tab"><span class="cd-a">A</span>Text</button>
+      <button class="cd-tab" data-cdtab="design" type="button" role="tab"><svg class="cd-ic purple"><use href="#i-wand"/></svg>Design<span class="cd-pro">Pro</span></button>
+      <button class="cd-tab" data-cdtab="background" type="button" role="tab"><svg class="cd-ic yellow"><use href="#i-palette"/></svg>Background</button>
+    </div>
+
+    <div class="cd-scroll">
+      <!-- ===== Timer ===== -->
+      <div id="cdPanelTimer" class="cd-panel">
+        <div class="cd-label">TIMER MODE</div>
+        <div class="cd-seg" id="cdTimerMode">
+          <button data-mode="duration" class="active" type="button"><svg><use href="#i-timer"/></svg>Duration</button>
+          <button data-mode="target" type="button"><svg><use href="#i-target"/></svg>Target Time</button>
+          <button data-mode="current" type="button"><svg><use href="#i-clock"/></svg>Current Time</button>
+        </div>
+        <div class="cd-info"><svg class="cd-info-ic"><use href="#i-info"/></svg><span id="cdModeInfo">Counts down a set length of time.</span></div>
+
+        <div id="cdDurationBlock">
+          <div class="cd-label cd-gap">DURATION</div>
+          <div class="cd-duration-row">
+            <input id="cdMin" class="cd-num" type="number" min="0" max="99" value="0" aria-label="Minutes">
+            <span class="cd-unit">min</span>
+            <span class="cd-colon">:</span>
+            <input id="cdSec" class="cd-num" type="number" min="0" max="59" value="5" aria-label="Seconds">
+            <span class="cd-unit">sec</span>
+          </div>
+          <div class="cd-quick" id="cdQuick">
+            <button data-quick="60" type="button">1m</button>
+            <button data-quick="180" type="button">3m</button>
+            <button data-quick="300" type="button">5m</button>
+            <button data-quick="600" type="button">10m</button>
+            <button data-quick="900" type="button">15m</button>
+            <button data-quick="1800" type="button">30m</button>
+          </div>
+        </div>
+
+        <div id="cdTargetBlock" class="hidden">
+          <div class="cd-label cd-gap">COUNT DOWN TO</div>
+          <div class="cd-time-row">
+            <input id="cdTargetTime" class="cd-input" type="time" value="13:00" aria-label="Target time">
+          </div>
+        </div>
+
+        <div class="cd-overtime">
+          <div class="cd-overtime-txt">
+            <div class="cd-overtime-title">Continue past 0:00 (overtime)</div>
+            <div class="cd-overtime-sub">When the timer reaches zero, keep counting up in red so the speaker can see how far they've gone over.</div>
+          </div>
+          <label class="cd-toggle"><input id="cdOvertime" type="checkbox" checked><span></span></label>
+        </div>
+
+        <div class="cd-divider"></div>
+
+        <div class="cd-label">SHOW ON</div>
+        <div class="cd-seg" id="cdShowOn">
+          <button data-show="both" class="active" type="button"><svg><use href="#i-both"/></svg>Both</button>
+          <button data-show="main" type="button"><svg><use href="#i-monitor"/></svg>Main Output</button>
+          <button data-show="stage" type="button"><svg><use href="#i-laptop"/></svg>Stage Display</button>
+        </div>
+        <div class="cd-info"><svg class="cd-info-ic"><use href="#i-info"/></svg><span id="cdShowInfo">Countdown shown on all connected displays</span></div>
+      </div>
+
+      <!-- ===== Text ===== -->
+      <div id="cdPanelText" class="cd-panel hidden">
+        <div class="cd-label">TITLE</div>
+        <input id="cdTitleInput" class="cd-input" placeholder="The service is about to start" autocomplete="off">
+        <div class="cd-label cd-gap">SUBTEXT <span class="cd-optional">OPTIONAL</span></div>
+        <input id="cdSubtitleInput" class="cd-input" placeholder="Please take your seats" autocomplete="off">
+        <div class="cd-divider"></div>
+        <div class="cd-label">FONT SIZES</div>
+        <div class="cd-fontsizes">
+          <div class="cd-fs">
+            <div class="cd-slider-head"><label>Title</label><span id="cdTitleSizeVal">67px</span></div>
+            <input id="cdTitleSize" class="cd-range" type="range" min="20" max="160" value="67">
+          </div>
+          <div class="cd-fs">
+            <div class="cd-slider-head"><label>Time</label><span id="cdTimeSizeVal">267px</span></div>
+            <input id="cdTimeSize" class="cd-range" type="range" min="60" max="400" value="267">
+          </div>
+          <div class="cd-fs">
+            <div class="cd-slider-head"><label>Subtext</label><span id="cdSubSizeVal">42px</span></div>
+            <input id="cdSubSize" class="cd-range" type="range" min="10" max="120" value="42">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Design ===== -->
+      <div id="cdPanelDesign" class="cd-panel hidden">
+        <div class="cd-label">TEMPLATE</div>
+        <div class="cd-row">
+          <select id="cdTemplateSelect" class="cd-input"><option value="">Select a template</option></select>
+          <button id="cdTemplateDelete" class="cd-sq danger" type="button" data-tip="Delete template"><svg><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="cd-row cd-gap-sm">
+          <input id="cdTemplateName" class="cd-input" placeholder="Template name" autocomplete="off">
+          <button id="cdTemplateSave" class="cd-save" type="button"><svg><use href="#i-save"/></svg>Save as new</button>
+        </div>
+        <div class="cd-note" id="cdTemplateNote">No saved countdown templates yet.</div>
+
+        <div class="cd-divider"></div>
+
+        <div class="cd-label">EDITING</div>
+        <div class="cd-seg" id="cdEditing">
+          <button data-edit="title" type="button">Title</button>
+          <button data-edit="time" class="active" type="button">Time</button>
+          <button data-edit="subtitle" type="button">Subtext</button>
+        </div>
+        <div class="cd-info"><svg class="cd-info-ic"><use href="#i-info"/></svg><span>Changes apply to the selected line of the countdown.</span></div>
+
+        <div class="cd-edit-card">
+          <div class="cd-edit-title" id="cdEditTitle">Time</div>
+
+          <div class="cd-field-label">Font Family</div>
+          <!-- filled with this computer's installed fonts by deck.js -->
+          <select id="cdFontFamily" class="cd-input">
+            <option value="Montserrat">Montserrat</option>
+            <option value="Inter">Inter</option>
+          </select>
+
+          <div class="cd-triple">
+            <div class="cd-fs">
+              <div class="cd-slider-head"><label>Text spacing</label><span id="cdSpacingVal">0.32em</span></div>
+              <input id="cdSpacing" class="cd-range" type="range" min="-10" max="60" value="32">
+            </div>
+            <div class="cd-fs">
+              <div class="cd-slider-head"><label>Top spacing</label><span id="cdTopVal">-0.20em</span></div>
+              <input id="cdTop" class="cd-range" type="range" min="-40" max="40" value="-20">
+            </div>
+            <div class="cd-fs">
+              <div class="cd-slider-head"><label>Bottom spacing</label><span id="cdBottomVal">-0.05em</span></div>
+              <input id="cdBottom" class="cd-range" type="range" min="-40" max="40" value="-5">
+            </div>
+          </div>
+
+          <div class="cd-field-label">Text Color</div>
+          <div class="cd-swatches" id="cdTextColors">
+            <span class="cd-current" id="cdTextColorDot"></span>
+            <span class="cd-hex" id="cdTextColorHex">#ffffff</span>
+          </div>
+
+          <div class="cd-glow-row">
+            <span class="cd-glow-title">Text Glow</span>
+            <label class="cd-toggle"><input id="cdGlow" type="checkbox" checked><span></span></label>
+          </div>
+
+          <div id="cdGlowOpts">
+            <div class="cd-field-label">Strength</div>
+            <div class="cd-seg cd-seg-sm" id="cdStrength">
+              <button data-strength="soft" type="button">Soft</button>
+              <button data-strength="medium" type="button">Medium</button>
+              <button data-strength="strong" class="active" type="button">Strong</button>
+            </div>
+            <div class="cd-field-label">Glow Color</div>
+            <div class="cd-swatches" id="cdGlowColors">
+              <span class="cd-current" id="cdGlowColorDot"></span>
+              <span class="cd-hex" id="cdGlowColorHex">#ffffff</span>
+            </div>
+          </div>
+
+          <div class="cd-pos-row">
+            <div class="cd-pos"><b>Position</b><span id="cdPositionVal">0%, +7%</span></div>
+            <button id="cdResetPosition" class="cd-reset" type="button"><svg><use href="#i-reset"/></svg>Reset position</button>
+          </div>
+
+          <div class="cd-pos-row">
+            <b>Text alignment</b>
+            <div class="cd-align" id="cdAlign">
+              <button data-align="left" type="button"><svg><use href="#i-align-left"/></svg></button>
+              <button data-align="center" class="active" type="button"><svg><use href="#i-align-center"/></svg></button>
+              <button data-align="right" type="button"><svg><use href="#i-align-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cd-hint"><span class="cd-hint-dot">i</span><span>Drag the countdown to move it, or resize from the corner. Changes update live.</span></div>
+      </div>
+
+      <!-- ===== Background ===== -->
+      <div id="cdPanelBackground" class="cd-panel hidden">
+        <div class="cd-label">SOURCE</div>
+        <div class="cd-source" id="cdBgSource">
+          <button data-src="color" type="button"><svg><use href="#i-palette"/></svg>Color</button>
+          <button data-src="gradient" class="active" type="button"><svg><use href="#i-gradient"/></svg>Gradient</button>
+          <button data-src="library" type="button"><svg><use href="#i-library"/></svg>Library</button>
+          <button data-src="media" type="button"><svg><use href="#i-folder"/></svg>Local Media</button>
+        </div>
+        <div id="cdBgColors" class="cd-color-grid hidden"></div>
+        <div id="cdBgGradients" class="cd-gradient-grid"></div>
+        <div class="cd-info"><svg class="cd-info-ic"><use href="#i-info"/></svg><span id="cdBgInfo">Gradient background for the countdown.</span></div>
+      </div>
+    </div>
+
+    <div class="cd-foot">
+      <span class="cd-foot-note" id="cdFootNote">Editing countdown</span>
+      <div class="cd-foot-btns">
+        <button id="cdClose" class="btn btn-ghost" type="button">Close</button>
+        <button id="cdDone" class="btn btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="presentOverlay" class="present hidden">
+  <div id="presentStage" class="present-stage"></div>
+  <div class="present-ui">
+    <button id="presentPrev" class="present-btn" type="button">&lsaquo;</button>
+    <span id="presentCounter">1 / 1</span>
+    <button id="presentNext" class="present-btn" type="button">&rsaquo;</button>
+    <button id="presentExit" class="present-btn exit" type="button">Exit</button>
+  </div>
+</div>
+
+
+
+<div id="toast" class="toast hidden"></div>
+<div id="tooltip" class="tooltip hidden"></div>
+
+<input type="file" id="imageInput" accept="image/*" hidden>
+<input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+
+<script src="/static/js/nav.js?v=1"></script>
+<script src="/static/js/deck.js?v=21"></script>
+<!-- the live-output rail and the Present / Go Live / Hide buttons -->
+<script src="/static/js/live-rail.js?v=3"></script>
+</body>
+</html>

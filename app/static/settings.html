@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPH MEDIA — Settings</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=191">
+  <link rel="stylesheet" href="/api/fonts/styles">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0b429'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='19' font-weight='800' text-anchor='middle' fill='%2314161c'%3ET%3C/text%3E%3C/svg%3E">
+  <style>
+    /* Bible Settings + Presentation Settings side by side in one row */
+    .settings-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+    .settings-pair > .card {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Save buttons sit at the bottom edge of each card, in line with each other */
+    .settings-pair > .card > .btn { margin-top: auto; align-self: flex-start; }
+    /* the dropdowns of both cards use the same even grid */
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .set-grid .field { margin-bottom: 0; min-width: 0; }
+    .set-grid .field > span { white-space: nowrap; }
+    .set-grid select, .set-grid input { width: 100%; }
+    .set-group { margin: 10px 0 10px; font-size: 13px; color: var(--muted, #9aa3b5); text-transform: uppercase; letter-spacing: .1em; }
+    .set-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (max-width: 1200px) { .set-grid, .set-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .set-grid, .set-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <a class="brand" href="/"><span class="logo">TPH</span> MEDIA <span id="app-version" class="muted ver"></span></a>
+
+      <div class="svc-bar">
+        <div class="svc-combo" id="svc-combo">
+          <button type="button" class="svc-select svc-combo-btn" id="svc-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Current service">
+            <span class="svc-combo-label" id="svc-select-label">— New service —</span>
+            <span class="svc-combo-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <div class="svc-combo-list" id="svc-combo-list" role="listbox" hidden></div>
+          <select id="svc-select" class="svc-select-native" aria-label="Current service" tabindex="-1" hidden></select>
+        </div>
+        <button type="button" class="icon-btn" id="svc-new" title="New service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-rename" title="Rename service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-dup" title="Duplicate service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button type="button" class="icon-btn danger" id="svc-del" title="Delete service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+      </div>
+
+      <div class="top-right">
+        <a href="/settings" class="btn small" id="btn-settings" aria-current="page" title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></a>
+        <span id="online" class="dot" title="checking..."></span>
+      </div>
+    </div>
+
+    <nav class="nav topbar-nav" data-app-nav aria-label="Workspace"></nav>
+  </header>
+
+  <main class="wrap wide full">
+    <!-- ================= SETTINGS ================= -->
+    <section id="tab-settings" class="tab-panel active">
+      <div class="panel-head">
+        <div>
+          <h1>Settings</h1>
+        </div>
+      </div>
+
+      <aside class="settings-page-nav" data-settings-nav aria-label="Settings sections">
+        <a href="#set-display" class="on" aria-current="true">Display &amp; Output</a>
+        <a href="#set-audio">Audio</a>
+        <a href="#set-performance">Performance</a>
+        <a href="#set-appearance">Appearance</a>
+        <a href="#set-bible">Scripture &amp; Bible</a>
+        <a href="#set-formatting">Scripture Formatting</a>
+        <a href="#set-presentation">Lyrics &amp; Presentation</a>
+        <a href="#set-projector">Projector &amp; Logo</a>
+        <a href="#set-data">Data &amp; Drive</a>
+        <a href="#set-shortcuts">Keyboard Shortcuts</a>
+        <a href="#set-application">Application</a>
+      </aside>
+
+      <!-- ================= DISPLAY SETTINGS ================= -->
+      <div class="card settings-card-v2" id="set-display" data-settings-group="display">
+        <h2 class="settings-section-title">DISPLAY SETTINGS</h2>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Output Aspect Ratio</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="screen-aspect" title="Output stage shape">
+              <option value="16:9">16:9 (Widescreen)</option>
+              <option value="16:10">16:10 (Widescreen)</option>
+              <option value="4:3">4:3 (Standard)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="set-row set-row-stack">
+          <div class="row" style="gap:12px">
+            <label class="field grow"><span>Screen width (px)</span>
+              <input id="screen-width" type="number" min="1" max="100000" value="16"></label>
+            <label class="field grow"><span>Screen height (px)</span>
+              <input id="screen-height" type="number" min="1" max="100000" value="9"></label>
+            <button class="btn apply-btn" type="button" id="screen-size-apply" style="align-self:flex-end">Apply</button>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Output Monitor</h3>
+          </div>
+          <div class="set-row-ctrl">
+            <label class="field"><select id="display-select"></select></label>
+            <button class="link-btn" type="button" id="detect-displays"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg> Detect displays</button>
+          </div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Background Transition</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="background-transition">
+              <option value="none">None (instant cut)</option>
+              <option value="fade">Fade</option>
+              <option value="dissolve">Dissolve (crossfade)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Transition Duration</h3>
+          </div>
+          <label class="field set-row-ctrl set-slider">
+            <span class="row" style="justify-content:space-between"><b id="transition-ms-v">180ms</b></span>
+            <input id="transition-ms" class="slider" type="range" min="0" max="2000" step="20" value="180">
+          </label>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Background Fit</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="background-fit">
+              <option value="auto">Auto</option>
+              <option value="cover">Fill (cover)</option>
+              <option value="contain">Fit (contain)</option>
+              <option value="stretch">Stretch</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:16px">
+          <label class="check"><input type="checkbox" id="display-fullscreen"> Fullscreen</label>
+          <label class="check"><input type="checkbox" id="display-performance"> Performance mode</label>
+        </div>
+        <button class="btn primary" id="save-display" style="margin-top:12px">Save Display</button>
+        <p class="hint" id="display-hint" style="margin-top:8px"></p>
+      </div>
+
+      <!-- ================= AUDIO ================= -->
+      <div class="card settings-card-v2 audio-card" id="set-audio" data-settings-group="audio">
+        <h2 class="settings-section-title">AUDIO</h2>
+
+        <div class="set-row audio-enable-row">
+          <div class="set-row-main">
+            <h3>Enable MP3 widget</h3>
+          </div>
+          <div class="set-row-ctrl audio-switch-ctrl">
+            <label class="set-switch">
+              <input type="checkbox" id="mp3-widget-enabled" checked>
+              <span class="set-switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card settings-card-v2 audio-card" id="set-audio-out" data-settings-group="audio">
+        <div class="audio-out-head">
+          <h3>Audio Output</h3>
+        </div>
+
+        <div class="set-row audio-out-row">
+          <div class="set-row-main">
+            <h3>Audience output</h3>
+          </div>
+          <div class="set-row-ctrl audio-out-ctrl">
+            <label class="field grow"><span class="sr-only">Audience output device</span>
+              <select id="audio-output-audience" aria-label="Audience output device">
+                <option value="">System default</option>
+              </select>
+            </label>
+            <button class="btn small audio-test-btn" type="button" id="audio-test-audience" title="Play a test sound on the audience output"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 5.7a9 9 0 0 1 0 12.6"/></svg><span>Test</span></button>
+          </div>
+        </div>
+
+        <div class="set-row audio-out-row">
+          <div class="set-row-main">
+            <h3>MP3 player</h3>
+          </div>
+          <div class="set-row-ctrl audio-out-ctrl">
+            <label class="field grow"><span class="sr-only">MP3 player output device</span>
+              <select id="audio-output-mp3" aria-label="MP3 player output device">
+                <option value="">System default</option>
+              </select>
+            </label>
+            <button class="btn small audio-test-btn" type="button" id="audio-test-mp3" title="Play a test sound on the MP3 player output"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 5.7a9 9 0 0 1 0 12.6"/></svg><span>Test</span></button>
+          </div>
+        </div>
+
+        <p class="hint audio-out-note">Web page slides always play on the system default.</p>
+        <p class="hint audio-out-note">Need mono, such as a 3.5 mm cable into a mixer? Turn on Windows Settings &gt; Accessibility &gt; Audio &gt; Mono audio.</p>
+      </div>
+
+      <!-- ================= PERFORMANCE ================= -->
+      <div class="card settings-card-v2" id="set-performance" data-settings-group="performance">
+        <h2 class="settings-section-title">PERFORMANCE</h2>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Video Decoding</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="video-decoding">
+              <option value="cpu">CPU (steadiest)</option>
+              <option value="gpu">GPU (lighter)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Graphics Processor</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="graphics-processor">
+              <option value="automatic">Automatic</option>
+              <option value="high">High performance (recommended)</option>
+              <option value="power_saving">Power saving</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="hint" id="gpu-found" hidden></p>
+        <p class="hint">Changes apply the next time TPH MEDIA starts.</p>
+      </div>
+
+      <!-- ================= APPEARANCE ================= -->
+      <div class="card settings-card-v2" id="set-appearance" data-settings-group="appearance">
+        <h2 class="settings-section-title">APPEARANCE</h2>
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Icon Theme</h3>
+          </div>
+        </div>
+        <div class="theme-grid" id="icon-themes">
+          <button type="button" class="theme-card" data-theme="emerald" aria-pressed="false">
+            <span class="theme-icons emerald" aria-hidden="true">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            </span>
+            <span class="theme-text"><b>Studio Emerald</b><small>The original focused green accent.</small></span>
+            <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button type="button" class="theme-card" data-theme="midnight" aria-pressed="false">
+            <span class="theme-icons midnight" aria-hidden="true">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            </span>
+            <span class="theme-text"><b>Midnight Blue</b><small>Cool blue accents for a modern control room.</small></span>
+            <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button type="button" class="theme-card" data-theme="amber" aria-pressed="false">
+            <span class="theme-icons amber" aria-hidden="true">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            </span>
+            <span class="theme-text"><b>Warm Amber</b><small>Soft gold accents with a warm worship feel.</small></span>
+            <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button type="button" class="theme-card" data-theme="rose" aria-pressed="false">
+            <span class="theme-icons rose" aria-hidden="true">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            </span>
+            <span class="theme-text"><b>Rose Slate</b><small>Restrained rose accents on the dark slate UI.</small></span>
+            <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button type="button" class="theme-card theme-wide" data-theme="prism" aria-pressed="false">
+            <span class="theme-icons prism" aria-hidden="true">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i>
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i>
+            </span>
+            <span class="theme-text"><b>Prism Slate</b><small>Every kind of icon gets its own color, so the same function looks the same everywhere.</small></span>
+            <span class="theme-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+        </div>
+        <div class="set-row" style="margin-top:16px">
+          <div class="set-row-main">
+            <h3>App Theme</h3>
+          </div>
+          <label class="field set-row-ctrl">
+            <select id="theme-mode">
+              <option value="system">Default (follow Windows)</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Interface Scale</h3>
+          </div>
+          <div class="set-row-ctrl scale-ctrl">
+            <select id="interface-scale" aria-label="Interface scale">
+              <option value="90">90%</option>
+              <option value="100" selected>100%</option>
+              <option value="110">110%</option>
+              <option value="130">130%</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary" id="save-appearance" style="margin-top:12px">Save Appearance</button>
+      </div>
+
+      <!-- ================= BIBLE TRANSLATIONS ================= -->
+      <div class="card settings-card-v2" id="set-bible" data-settings-group="bible">
+        <h2 class="settings-section-title">BIBLE TRANSLATIONS</h2>
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Import Bible</h3>
+            <p class="muted" style="font-style:italic">Ensure you have the right to use any Bible translation you import. The user is responsible for compliance with the copyright terms of each translation.</p>
+            <input type="file" id="bible-import-files" accept=".xml,.xml.gz" multiple hidden>
+            <button class="btn" type="button" id="bible-import" style="margin-top:8px"><b><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></b> Import Zefania XML</button>
+          </div>
+        </div>
+        <div id="bible-version-list" class="card-list"></div>
+        <p class="hint" id="bible-import-hint">No imported Bibles yet.</p>
+      </div>
+
+      <!-- Bible + Presentation settings share one row -->
+      <div class="settings-pair">
+      <!-- old preset sizes, offered as suggestions on the Size fields -->
+      <datalist id="px-sizes">
+        <option value="40"></option><option value="48"></option><option value="56"></option>
+        <option value="64"></option><option value="72"></option><option value="80"></option>
+        <option value="88"></option><option value="96"></option><option value="104"></option>
+        <option value="112"></option><option value="120"></option><option value="136"></option>
+      </datalist>
+      <div class="card" id="set-readings" data-settings-group="bible">
+        <h2>Scripture Settings</h2>
+        <div class="set-grid">
+          <label class="field" style="grid-column:1 / -1"><span>Default version</span>
+            <select id="bible-default"></select>
+          </label>
+          <label class="field"><span>Verses per slide</span>
+            <select id="bible-per">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn primary" id="save-bible">Save Scripture</button>
+      </div>
+
+      <div class="card" id="set-presentation" data-settings-group="presentation">
+        <h2>Presentation Settings</h2>
+        <h3 class="set-group">Lyrics</h3>
+        <div class="set-grid set-grid-5">
+          <label class="field"><span>Lines</span>
+            <select id="present-lines">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+          <label class="field"><span>Position</span>
+            <select id="lyric-position">
+              <option value="top">Top</option>
+              <option value="center">Center</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </label>
+          <label class="field"><span>Alignment</span>
+            <select id="lyric-align">
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+              <option value="justify">Justified</option>
+            </select>
+          </label>
+          <label class="field"><span>Size(px)</span>
+            <input type="number" id="lyric-size" min="20" max="500" step="1"
+              placeholder="48" list="px-sizes" title="Type any size from 20 to 500 px">
+          </label>
+          <label class="field"><span>Line spacing</span>
+            <input type="number" id="lyric-line-spacing" min="0.6" max="5" step="0.1"
+              placeholder="Default" title="Leave empty for the default spacing">
+          </label>
+          <label class="field"><span>Transition</span>
+            <select id="lyric-transition">
+              <option value="0">Instant</option>
+              <option value="0.2">0.2 s</option>
+              <option value="0.4">0.4 s</option>
+              <option value="0.6">0.6 s</option>
+              <option value="0.8">0.8 s</option>
+              <option value="1">1 s</option>
+              <option value="1.5">1.5 s</option>
+              <option value="2">2 s</option>
+              <option value="3">3 s</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn primary" id="save-present">Save Presentation</button>
+      </div>
+
+      <!-- ================= PROJECTOR SCREEN (merged from Present) ================= -->
+      <div class="card settings-card-v2" id="set-projector" data-settings-group="presentation">
+        <h2 class="settings-section-title">PROJECTOR SCREEN</h2>
+        <div class="set-grid set-grid-5" style="margin-top:14px">
+          <label class="field"><span>Top margin <b id="margin-top-v">6</b>%</span>
+            <input id="margin-top" class="slider" type="range" min="0" max="30" value="6"></label>
+          <label class="field"><span>Bottom margin <b id="margin-bottom-v">6</b>%</span>
+            <input id="margin-bottom" class="slider" type="range" min="0" max="30" value="6"></label>
+          <label class="field"><span>Left margin <b id="margin-left-v">8</b>%</span>
+            <input id="margin-left" class="slider" type="range" min="0" max="30" value="8"></label>
+          <label class="field"><span>Right margin <b id="margin-right-v">8</b>%</span>
+            <input id="margin-right" class="slider" type="range" min="0" max="30" value="8"></label>
+        </div>
+        <button class="btn primary" id="save-screen" style="margin-top:12px">Save Projector Screen</button>
+      </div>
+
+      <!-- ================= LOGO SCREEN ================= -->
+      <div class="card settings-card-v2" id="set-logo" data-settings-group="presentation">
+        <h2 class="settings-section-title">LOGO SCREEN</h2>
+        <div class="row" style="gap:8px;align-items:center">
+          <span class="muted grow" id="logo-name" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No logo set</span>
+          <button class="btn small" type="button" id="logo-choose">Choose file…</button>
+          <button class="btn small danger" type="button" id="logo-remove" disabled>Remove</button>
+        </div>
+        <input type="file" id="logo-file" accept="video/*,image/*" hidden>
+      </div>
+
+      </div>
+
+      <!-- ================= SCRIPTURE FORMATTING ================= -->
+      <div class="card settings-card-v2" id="set-formatting" data-settings-group="bible">
+        <h2 class="settings-section-title">SCRIPTURE FORMATTING</h2>
+        <div class="set-row">
+          <div class="set-row-main">
+            <h3>Text case</h3>
+          </div>
+        </div>
+        <div class="case-seg" id="scripture-case" role="radiogroup" aria-label="Scripture text case">
+          <button type="button" data-case="original" role="radio" aria-checked="true">
+            <span class="case-glyph" aria-hidden="true">Aa</span>
+            <b>Original text</b>
+            <small>Exactly as the translation has it</small>
+          </button>
+          <button type="button" data-case="upper" role="radio" aria-checked="false">
+            <span class="case-glyph" aria-hidden="true">AA</span>
+            <b>UPPERCASE</b>
+            <small>Every letter capitalised</small>
+          </button>
+          <button type="button" data-case="lower" role="radio" aria-checked="false">
+            <span class="case-glyph" aria-hidden="true">aa</span>
+            <b>lowercase</b>
+            <small>Every letter small</small>
+          </button>
+          <button type="button" data-case="sentence" role="radio" aria-checked="false">
+            <span class="case-glyph" aria-hidden="true">Ab.</span>
+            <b>Sentence case</b>
+            <small>First letter of each sentence</small>
+          </button>
+          <button type="button" data-case="title" role="radio" aria-checked="false">
+            <span class="case-glyph" aria-hidden="true">Ab</span>
+            <b>Title Case</b>
+            <small>First letter of each word</small>
+          </button>
+        </div>
+        <div class="case-preview" id="scripture-case-preview">
+          <div class="case-preview-head">
+            <span>LIVE PREVIEW</span>
+            <span id="scripture-case-preview-mode">Original text</span>
+          </div>
+          <p id="scripture-case-preview-text">For God so loved the world, that he gave his only begotten Son.</p>
+          <span class="case-preview-ref">John 3:16 · KJV</span>
+        </div>
+      </div>
+
+      <div class="card" id="set-data" data-settings-group="data">
+        <h2>Google Drive Sync</h2>
+        <p class="hint">One shared folder for the team. Sync pulls lyrics, Bible XML, backgrounds and fonts to this PC; the projector needs no internet. Run it before the service.</p>
+        <div class="row">
+          <label class="field grow"><span>Shared folder ID or link</span>
+            <input id="drive-folder-id" type="text" maxlength="512" placeholder="https://drive.google.com/drive/folders/… or the folder ID">
+          </label>
+          <label class="field grow"><span>Credentials JSON path</span>
+            <input id="drive-credentials" type="text" maxlength="512" placeholder="C:\Users\You\Documents\tph-drive.json">
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px;gap:8px;align-items:center">
+          <button class="btn primary" id="save-drive">Save Drive Settings</button>
+          <button class="btn" id="sync-drive">Sync Now</button>
+          <button class="btn" id="export-drive">Upload Library</button>
+          <span class="muted grow" id="drive-status">Not configured</span>
+        </div>
+        <div id="drive-results" class="card-list" style="margin-top:12px"></div>
+      </div>
+
+      <!-- ================= KEYBOARD SHORTCUTS ================= -->
+      <div class="card settings-card-v2" id="set-shortcuts" data-settings-group="shortcuts">
+        <div class="shortcut-head">
+          <h2 class="settings-section-title">KEYBOARD SHORTCUTS</h2>
+          <button type="button" class="btn small" id="shortcuts-reset-all"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg> Reset all</button>
+        </div>
+        <p class="hint">Click Add, then press a key combination.</p>
+        <div id="shortcut-groups"></div>
+        <p class="hint shortcut-foot">Escape cancels. Shortcuts pause while typing or in a dialog.</p>
+      </div>
+
+      <!-- ================= APPLICATION ================= -->
+      <div class="card settings-card-v2" id="set-application" data-settings-group="application">
+        <h2 class="settings-section-title">APPLICATION</h2>
+        <div class="app-info">
+          <div class="app-info-row"><span>Version</span><b id="app-info-version">—</b></div>
+          <div class="app-info-row"><span>Build</span><b id="app-info-build">—</b></div>
+          <div class="app-info-row"><span>Storage Used</span><b id="app-info-storage">—</b></div>
+          <div class="app-info-row"><span>Developer</span><b>TPH Church</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <div id="toasts"></div>
+
+  <script src="/static/js/api.js?v=26"></script>
+  <script src="/static/js/app.js?v=48"></script>
+  <script src="/static/js/nav.js?v=1"></script>
+  <script src="/static/js/shortcuts.js?v=2"></script>
+  <script src="/static/js/settings.js?v=36"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPH MEDIA — MP3 Player</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=191">
+  <link rel="stylesheet" href="/api/fonts/styles">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0b429'/%3E%3Ctext x='16' y='23' font-size='19' font-weight='800' text-anchor='middle' fill='%2314161c'%3ET%3C/text%3E%3C/svg%3E">
+  <style>
+    /* its own window: the fixed widget hugs the bottom on the app's dark */
+    html, body { background: #0b0d11; overflow: hidden; }
+  </style>
+</head>
+<body data-nav="mp3">
+
+  <!-- The persistent MP3 player window: music.js drives it, and because
+       it lives in its own window it keeps playing while the main window
+       moves between workspace tabs. -->
+<div id="mp3-widget" class="mp3-widget" hidden aria-label="MP3 player">
+    <div class="mp3-bar">
+      <button type="button" class="mp3-btn mp3-grip" data-mp3="drag" title="Drag MP3 player" aria-label="Drag MP3 player">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5.5" r="1.7"/><circle cx="15" cy="5.5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18.5" r="1.7"/><circle cx="15" cy="18.5" r="1.7"/></svg>
+      </button>
+      <button type="button" class="mp3-btn" data-mp3="add" title="Add MP3 files" aria-label="Add MP3 files">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="mp3-btn mp3-main" data-mp3="play" title="Play" aria-label="Play or pause">
+        <span data-mp3-icon="play"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg></span>
+      </button>
+      <button type="button" class="mp3-btn mp3-main" data-mp3="mute" title="Mute" aria-label="Mute or unmute">
+        <span data-mp3-icon="sound"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 5.7a9 9 0 0 1 0 12.6"/></svg></span>
+      </button>
+      <div class="mp3-now">
+        <div class="mp3-title" id="mp3-title" title="">No track loaded</div>
+        <div class="mp3-sub" id="mp3-sub">0 / 0 · 0:00 / 0:00</div>
+      </div>
+      <div class="mp3-transport">
+        <button type="button" class="mp3-btn" data-mp3="prev" title="Previous track" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 5.8v12.4a.8.8 0 0 1-1.2.68L8.6 12.68a.8.8 0 0 1 0-1.36l9.7-6.2a.8.8 0 0 1 1.2.68z"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="next" title="Next track" aria-label="Next track">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="16.9" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 5.8v12.4a.8.8 0 0 0 1.2.68l9.7-6.2a.8.8 0 0 0 0-1.36l-9.7-6.2a.8.8 0 0 0-1.2.68z"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="repeat-all" title="Repeat playlist" aria-label="Repeat playlist" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="repeat-one" title="Repeat one track" aria-label="Repeat one track" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/><text x="11" y="15.8" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none">1</text></svg>
+        </button>
+        <button type="button" class="mp3-btn danger" data-mp3="clear" title="Clear playlist" aria-label="Clear playlist">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="collapse" title="Collapse MP3 player" aria-label="Collapse MP3 player" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mp3-seekrow">
+      <span class="mp3-time" id="mp3-cur">0:00</span>
+      <input type="range" id="mp3-seek" class="slider mp3-seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="mp3-time" id="mp3-dur">0:00</span>
+      <input type="range" id="mp3-vol" class="slider mp3-vol" min="0" max="100" value="100" aria-label="Volume">
+    </div>
+    <div class="mp3-playlist" id="mp3-playlist" role="listbox" aria-label="MP3 playlist"></div>
+    <input type="file" id="mp3-files" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" multiple hidden>
+    <audio id="mp3-audio" preload="metadata"></audio>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script src="/static/js/api.js?v=26"></script>
+  <script src="/static/js/app.js?v=48"></script>
+  <script src="/static/js/music.js?v=6"></script>
+</body>
+</html>

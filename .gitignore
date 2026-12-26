@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build outputs
+build/
+dist/
+*.spec.bak
+
+# Local runtime data and generated files
+*.db
+*.log
+.env
+media/
+
+# Credentials / tokens
+*.token.json
+*tph-drive*.json
+
+# Misc
+Untitled.png

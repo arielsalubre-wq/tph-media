@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPH MEDIA — Song Library</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=191">
+  <link rel="stylesheet" href="/static/css/song-editor.css?v=18">
+  <link rel="stylesheet" href="/api/fonts/styles">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0b429'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='19' font-weight='800' text-anchor='middle' fill='%2314161c'%3ET%3C/text%3E%3C/svg%3E">
+</head>
+<body data-nav="songs">
+  <header class="topbar">
+    <div class="topbar-main">
+      <a class="brand" href="/"><span class="logo">TPH</span> MEDIA <span id="app-version" class="muted ver"></span></a>
+
+      <div class="svc-bar">
+        <div class="svc-combo" id="svc-combo">
+          <button type="button" class="svc-select svc-combo-btn" id="svc-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Current service">
+            <span class="svc-combo-label" id="svc-select-label">— New service —</span>
+            <span class="svc-combo-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <div class="svc-combo-list" id="svc-combo-list" role="listbox" hidden></div>
+          <select id="svc-select" class="svc-select-native" aria-label="Current service" tabindex="-1" hidden></select>
+        </div>
+        <button type="button" class="icon-btn" id="svc-new" title="New service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-rename" title="Rename service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-dup" title="Duplicate service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button type="button" class="icon-btn danger" id="svc-del" title="Delete service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+        <a href="/settings" class="btn small" id="btn-settings" data-settings-open title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></a>
+      </div>
+
+      <div class="top-right">
+        <span id="online" class="dot" title="checking…"></span>
+      </div>
+    </div>
+
+    <!-- The seven workspace tabs are injected by nav.js, so every page
+         shows exactly the same strip. -->
+    <nav class="nav topbar-nav" data-app-nav aria-label="Workspace"></nav>
+  </header>
+
+  <main class="wrap wide full">
+    <!-- ================= SONG LIBRARY ================= -->
+    <section id="tab-lyrics">
+      <div class="song-toolbar">
+        <div class="song-search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+          <input type="search" id="lyric-search"
+                 placeholder="Search by title, lyrics, author, or tag…"
+                 autocomplete="off" spellcheck="false" aria-label="Search songs">
+        </div>
+        <button type="button" id="import-lyric" class="song-tool" title="Import songs from text files" aria-label="Import songs">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 15h6"/><path d="m12.5 12.5 2.5 2.5-2.5 2.5"/></svg>
+        </button>
+        <input type="file" id="lyric-import-files" accept=".txt,.md,.lrc,.pro,.log" multiple hidden>
+        <button type="button" id="new-lyric" class="song-tool song-tool-new" title="Create Song" aria-label="New song">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="song-filters" id="song-filters" role="group" aria-label="Filter songs">
+        <button type="button" data-filter="all" class="on" aria-pressed="true">All songs</button>
+        <button type="button" data-filter="favorites" aria-pressed="false">Favorites</button>
+        <button type="button" data-filter="recent" aria-pressed="false">Recently used</button>
+      </div>
+      <div id="lyric-list" class="song-list"></div>
+    </section>
+  </main>
+
+  
+
+  <div id="toasts"></div>
+
+  <script src="/static/js/api.js?v=26"></script>
+  <script src="/static/js/app.js?v=48"></script>
+  <script src="/static/js/nav.js?v=1"></script>
+  <script src="/static/js/shortcuts.js?v=2"></script>
+  <script src="/static/js/settings.js?v=36"></script>
+  <script src="/static/js/settings-panel.js?v=3"></script>
+  <script src="/static/js/editors.js?v=29"></script>
+  <script src="/static/js/song-editor.js?v=31"></script>
+  <script src="/static/js/lyrics.js?v=24"></script>
+  <script src="/static/js/autocomplete.js?v=18"></script>
+  <!-- Present's setlist helpers (slLoad/slSave) and the shared countdown
+       studio still back the song list's "add to service" action. -->
+  <script src="/static/js/countdown-template.js?v=10"></script>
+  <script src="/static/js/present.js?v=224"></script>
+  <!-- the live-output rail and the Present / Go Live / Hide buttons -->
+  <script src="/static/js/live-rail.js?v=3"></script>
+</body>
+</html>
+
+
+
+
+
+
+

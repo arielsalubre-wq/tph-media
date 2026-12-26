@@ -1,0 +1,3629 @@
+:root { --ui-zoom: 1; --ui-vh: calc(100vh / var(--ui-zoom)); }
+
+/* TPH MEDIA — one stylesheet for the app, the control screen and the output. */
+
+:root {
+  --bg: #0e1116;
+  --panel: #161a22;
+  --panel-2: #1c212b;
+  --line: #262d3a;
+  --text: #e8ebf2;
+  --muted: #8d95a7;
+  --accent: #ffd165;
+  --accent-strong: #ffd165;
+  --danger: #e5534b;
+  --ok: #3fb950;
+  --radius: 10px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+/* Author display rules (.row { display: flex }) would otherwise beat the
+   browser's UA rule for [hidden] and never hide anything. */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: 0.02em; }
+p { margin: 0 0 10px; }
+
+/* --- top bar ------------------------------------------------------------ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+.brand:hover { text-decoration: none; }
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--accent), #d98f0a);
+  color: #14161c;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nav { display: flex; gap: 6px; }
+
+.nav-link {
+  padding: 7px 14px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.nav-link:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
+.nav-link.active { color: #14161c; background: var(--accent); }
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #555c6b;
+  display: inline-block;
+}
+.dot.on { background: var(--ok); box-shadow: 0 0 8px rgba(63, 185, 80, 0.8); }
+/* control screen: no projector window showing -> glowing red, gently pulsing */
+.dot.no-screen {
+  background: var(--danger);
+  box-shadow: 0 0 6px 1px rgba(229, 83, 75, 0.9), 0 0 14px 3px rgba(229, 83, 75, 0.45);
+  animation: dot-glow 1.6s ease-in-out infinite;
+}
+/* a projector window is showing -> glowing green, gently pulsing */
+.dot.on.presenting { animation: dot-glow-ok 1.8s ease-in-out infinite; }
+@keyframes dot-glow-ok {
+  0%, 100% { box-shadow: 0 0 5px 1px rgba(63, 185, 80, 0.8), 0 0 10px 2px rgba(63, 185, 80, 0.3); }
+  50% { box-shadow: 0 0 8px 2px rgba(63, 185, 80, 1), 0 0 20px 6px rgba(63, 185, 80, 0.55); }
+}
+@keyframes dot-glow {
+  0%, 100% { box-shadow: 0 0 5px 1px rgba(229, 83, 75, 0.8), 0 0 10px 2px rgba(229, 83, 75, 0.3); }
+  50% { box-shadow: 0 0 8px 2px rgba(229, 83, 75, 1), 0 0 20px 6px rgba(229, 83, 75, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .dot.no-screen, .dot.on.presenting { animation: none; } }
+
+/* --- layout ------------------------------------------------------------- */
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 26px 20px 70px;
+}
+.wrap.wide { max-width: 1360px; }
+/* Present page: use the whole window width, only a thin gap at the edges */
+.wrap.full { max-width: none; padding-left: 8px; padding-right: 8px; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* the sermon editor's Slides header is a label, not a switchable tab */
+.slides-tabs .tab { cursor: default; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.grow { flex: 1 1 auto; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* --- cards -------------------------------------------------------------- */
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.card-list { display: grid; gap: 12px; }
+
+/* The Library spans the full window now: cards flow into as many columns
+   as fit instead of one endless single column. Narrow panes keep one. */
+.wrap.wide .card-list {
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+}
+
+.list-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* In the multi-column Library the controls drop onto their own line
+     instead of squeezing the title/thumbnail (and clipping Delete). */
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.list-card:hover { border-color: #33405a; }
+/* Controls keep their own width — they wrap rather than get crushed.
+   The thumbnail and the action group do the same (see .card-ctrl below). */
+.list-card .btn,
+.list-card .check,
+.list-card > label { flex: 0 0 auto; }
+.list-card .grow {
+  min-width: 0;
+  /* A fixed flex-basis (not the text's natural width) is what keeps the
+     line-break decision predictable: the title wraps INSIDE its box, and
+     the buttons only move to a second row when they truly do not fit. */
+  flex: 1 1 240px;
+}
+.list-card h3 { margin: 0 0 2px; font-size: 16px; }
+.list-card .sub { color: var(--muted); font-size: 13px; }
+
+/* The action group (Loop / Speed / Rename / Delete): one block that moves
+   to its own line together, right-aligned under the card's content. */
+.card-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  margin-left: auto;
+}
+.card-ctrl > * { flex: 0 0 auto; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.badge.amber { color: var(--accent); border-color: rgba(240, 180, 41, 0.4); }
+.badge.green { color: var(--ok); border-color: rgba(63, 185, 80, 0.4); }
+
+/* --- buttons & inputs --------------------------------------------------- */
+
+.btn {
+  appearance: none;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.btn:hover { background: #232a37; border-color: #33405a; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #14161c;
+}
+.btn.primary:hover { background: var(--accent-strong); }
+
+.btn.danger { color: #ff8f88; border-color: rgba(229, 83, 75, 0.5); }
+.btn.danger:hover { background: rgba(229, 83, 75, 0.14); }
+
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--text); background: var(--panel-2); }
+
+.btn.small { padding: 5px 11px; font-size: 13px; }
+.btn.big { padding: 11px 22px; font-size: 16px; }
+
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+/* Modern slider: slim rounded track filled with the accent colour, round thumb
+   with a soft halo on hover / drag. Filled length comes from --fill (set by
+   paintSlider in present.js). */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  --fill: 50%;
+}
+input[type="range"].slider:focus { outline: none; }
+input[type="range"].slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0 var(--fill), var(--line) var(--fill) 100%);
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+input[type="range"].slider:hover::-webkit-slider-thumb { transform: scale(1.1); }
+input[type="range"].slider:active::-webkit-slider-thumb,
+input[type="range"].slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 6px rgba(255, 209, 101, 0.22);
+}
+input[type="range"].slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+input[type="range"].slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+/* Any range input that does not carry the .slider class (for example on the
+   Library Settings tab) still gets the theme colour instead of browser blue. */
+input[type="range"]:not(.slider) {
+  accent-color: var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+/* the live number next to a slider's name */
+label.field > span > b {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="checkbox"] { accent-color: var(--accent); padding: 0; width: 16px; height: 16px; }
+textarea { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; resize: vertical; }
+
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.field { display: grid; gap: 6px; margin-bottom: 12px; }
+.field > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.hint { color: var(--muted); font-size: 13px; }
+
+/* --- editor slide cards (lyric grid + sermon list) ---------------------- */
+
+/* Wider modal so the slide grid can run 2–3 columns comfortably. Two
+   classes so it beats `.modal`'s width no matter where that rule sits. */
+.modal.modal-wide { width: min(1040px, 100%); }
+
+/* Reserve the scrollbar strip up front so appearing/disappearing content
+   never shifts the right-hand cards into the scrollbar. */
+.modal { scrollbar-gutter: stable; }
+
+.lyric-slide,
+.slide-edit {
+  display: grid;
+  gap: 8px;
+  min-width: 0; /* grid item: shrink with the column, never spill over it */
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.lyric-slide:hover,
+.slide-edit:hover { border-color: #33405a; }
+
+/* keep the ↑/↓/✕ cluster compact so it always fits beside the label */
+.slide-edit .row .btn {
+  min-width: 26px;
+  padding: 3px 6px;
+  line-height: 1.2;
+}
+
+.lyric-slide-body {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* --- scripture autocomplete ---------------------------------------------- */
+
+.ac-menu {
+  position: fixed;
+  z-index: 70;
+  max-height: 150px;
+  overflow-y: auto;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 2px;
+}
+.ac-item {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ac-item.active { background: #2b3446; }
+
+/* --- toasts & modal ----------------------------------------------------- */
+
+#toasts {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  gap: 8px;
+  z-index: 100;
+}
+
+.toast {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ok);
+  border-radius: 8px;
+  padding: 11px 15px;
+  max-width: 360px;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.18s ease-out;
+}
+.toast.error { border-left-color: var(--danger); }
+.toast.ok { border-left-color: var(--ok); }
+
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 12, 0.72);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 20px;
+}
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  width: min(640px, 100%);
+  max-height: calc(var(--ui-vh) * 0.9);
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+
+/* --- full-window editing (sermon editor) --------------------------------- */
+
+/* The sermon editor takes over the whole window instead of floating as a
+   centred popup: no backdrop gap, no rounded corners, a pinned header and
+   footer, and the slide workspace fills everything in between. Only the
+   sermon editor adds these classes — the lyric editor stays a popup. */
+.modal-backdrop.backdrop-full {
+  padding: 0;
+  display: block; /* the modal fills the backdrop by itself */
+}
+
+.modal.modal-full {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  scrollbar-gutter: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* openModal's title + Close row: pinned at the top */
+.modal.modal-full > .row {
+  flex: 0 0 auto;
+  margin: 0 !important; /* beats the inline margin-bottom */
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal.modal-full #modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.modal.modal-full #sermon-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 18px;
+  overflow: hidden;
+}
+
+/* fixed chrome: never squeezed when the workspace wants more room */
+.modal.modal-full #sermon-form > .row,
+.modal.modal-full .tabs { flex: 0 0 auto; }
+
+/* Title + Speaker side by side: one compact row instead of two stacked */
+.sermon-meta { align-items: end; }
+.sermon-meta .field { margin-bottom: 0; min-width: 0; }
+
+/* the visible tab panel takes all the leftover height (and scrolls itself) */
+.modal.modal-full #sermon-slides-panel:not([hidden]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal.modal-full #sermon-slides-panel:not([hidden]) { overflow: hidden; }
+.modal.modal-full .slides-foot {
+  flex: 0 0 auto;
+  margin-top: auto; /* button + hint pinned to the bottom */
+}
+.modal.modal-full .slides-foot .hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the workspace (rail + slide) fills the leftover height and scrolls inside */
+.modal.modal-full .slide-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+.modal.modal-full .slide-rail { max-height: none; height: 100%; }
+.modal.modal-full .slide-list {
+  margin-bottom: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* the editing canvas: as big as the window allows, 16:9 kept — sized off the
+   viewport height so the header, controls and notes never push it off-screen */
+.modal.modal-full .sp-box {
+  width: min(100%, max(480px, calc((var(--ui-vh) - 430px) * 16 / 9)));
+  margin-inline: auto;
+}
+
+/* --- library: lyrics / bible / backgrounds ------------------------------ */
+
+.thumb {
+  width: 92px;
+  height: 56px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #000;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+.thumb.video { display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+.verse-preview {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+.verse-preview .grp { margin-bottom: 10px; }
+.verse-preview .grp b {
+  color: var(--accent);
+  font-size: 13px;
+}
+.verse-preview .grp div { font-size: 14px; }
+
+.vnum { color: var(--accent); font-weight: 700; font-size: 0.72em; margin-right: 4px; vertical-align: super; }
+
+/* --- present: control screen -------------------------------------------- */
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 460px 1fr; /* left column width; change 460px to resize */
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 940px) { .control-grid { grid-template-columns: 1fr; } }
+
+.now-card {
+  background: linear-gradient(160deg, #1b2030, #141824);
+  border: 1px solid #2b3550;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.now-title { font-size: 17px; font-weight: 700; }
+.now-index { color: var(--muted); font-size: 13px; }
+
+.transport {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.transport .btn { flex: 1; padding: 12px 0; font-size: 15px; }
+.transport .btn.wide { flex: 2; }
+.transport .btn.active-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.slide-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 92px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  position: relative;
+}
+.slide-chip b {
+  display: block;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+.slide-chip .lines { white-space: pre-line; }
+.slide-chip.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--text);
+}
+.slide-chip:hover { border-color: #33405a; }
+
+/* delete a slide from the live deck / picture preview of imported slides */
+.slide-chip .chip-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+.slide-chip .chip-del:hover { opacity: 1; background: var(--danger); color: #fff; }
+
+/* a video slide in the filmstrip: a real still frame with a play badge.
+   Unreadable file = the frame hides and the badge centres on black. */
+.chip-vid {
+  position: relative;
+  margin-top: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+.chip-vid video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.chip-vid-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chip-vid.failed video { display: none; }
+.chip-vid.failed .chip-vid-badge {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+/* --- sermon editor ------------------------------------------------------ */
+
+.slide-list { display: grid; gap: 12px; margin-bottom: 10px; }
+
+/* PowerPoint-style workspace: thumbnail rail on the left, one slide open for
+   editing on the right. */
+.slide-workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr); /* thumbnail rail width */
+  gap: 14px;
+  align-items: start;
+}
+
+.slide-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(var(--ui-vh) * 0.62);
+  overflow-y: auto;
+  padding: 6px 6px 6px 0;
+}
+
+.slide-thumb {
+  display: grid;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.slide-thumb:hover { border-color: #33405a; }
+
+.slide-thumb.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.thumb-box {
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4% 5%;
+  background: #000;
+  border-radius: 5px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.thumb-point {
+  font-size: calc(var(--px, 96) * 100cqw / 1920);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.thumb-lines {
+  font-size: calc(var(--px, 44) * 100cqw / 1920);
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thumb-empty { font-size: 14px; color: #666; }
+
+.thumb-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.slide-edit input,
+.slide-edit textarea { width: 100%; box-sizing: border-box; }
+
+/* Speaker notes on the control screen — the output never renders these. */
+.now-notes {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #f0b429;
+  background: rgba(240, 180, 41, 0.08);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+/* --- output / projector screen ------------------------------------------ */
+
+body.output {
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+  /* The stage is the exact screen shape: the largest box of the chosen aspect
+     that fits the window. Backgrounds, video, logo and words all live inside
+     it, cropped to it, so nothing spills into the letterbox bars. */
+  --stage-w: min(100vw, calc(var(--ui-vh) * var(--ar, 1.7778)));
+  --stage-h: min(var(--ui-vh), calc(100vw / var(--ar, 1.7778)));
+  --u: calc(var(--stage-h) * 0.01);
+  --uw: calc(var(--stage-w) * 0.01);
+}
+
+body.output .topbar,
+body.output .wrap { display: none !important; }
+
+#output-root {
+  position: fixed;
+  inset: 0;
+  display: none;
+  background: #000;
+}
+
+body.output #output-root { display: block; inset: 0; margin: auto; width: var(--stage-w); height: var(--stage-h); }
+
+/* The text stage fills the output stage exactly: words and countdown keep the
+   chosen aspect ratio, and so does everything behind them. */
+body.output #out-text,
+body.output #out-countdown {
+  inset: 0;
+  margin: auto;
+  width: calc(100 * var(--uw));
+  height: calc(100 * var(--u));
+}
+
+#out-bg { position: absolute; inset: 0; overflow: hidden; }
+
+#out-bg .bg-image {
+  position: absolute;
+  inset: -4%;
+  background-size: cover;
+  background-position: center;
+}
+
+#out-bg video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Slow zoom for still images; duration = the background's speed setting. */
+@keyframes kb-zoom {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.14) translate(-2%, -1.5%); }
+}
+#out-bg .bg-image.looping { animation: kb-zoom linear infinite alternate; }
+
+/* A slide's own background effect from the Song Editor (its look's bgeff):
+   a slow zoom or a gentle drift of the whole backdrop layer. */
+@keyframes bgfx-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@keyframes bgfx-drift {
+  from { transform: translate(0, 0) scale(1.04); }
+  to { transform: translate(-2%, -1%) scale(1.04); }
+}
+#out-bg .bg-layer.bgfx-zoom { animation: bgfx-zoom 24s ease-in-out infinite alternate; }
+#out-bg .bg-layer.bgfx-drift { animation: bgfx-drift 18s ease-in-out infinite alternate; }
+
+/* An imported PowerPoint slide: the whole picture, exactly as designed —
+   no 4% overscan, no zoom, never cropped (bars appear if the shapes differ). */
+#out-bg .bg-image.slide-picture {
+  inset: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  animation: none;
+}
+
+#out-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: calc(var(--m-top, 6) * var(--u)) calc(var(--m-right, 8) * var(--uw)) calc(var(--m-bottom, 6) * var(--u)) calc(var(--m-left, 8) * var(--uw));
+  text-align: center;
+  color: #fff;
+  text-shadow: var(--out-shadow, 0 3px 18px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9));
+  transition: opacity 0.25s ease;
+}
+
+#out-text.hidden { opacity: 0; }
+
+.out-lines {
+  font-family: var(--font-body, inherit);
+  font-size: calc(var(--font-px, 48) * var(--u) / 10.8);
+  font-weight: 650;
+  line-height: var(--lh, 1.42);
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+
+.out-verses {
+  font-family: var(--font-body, inherit);
+  font-size: calc(var(--font-px, 48) * var(--u) / 10.8);
+  font-weight: 550;
+  line-height: var(--lh, 1.5);
+  max-width: 100%;
+}
+
+/* Book + verse numbers above a Bible passage. Its alignment can be set on
+   its own in the Scripture Formatting panel (--bible-head-align). */
+.out-head {
+  font-family: var(--font-label, inherit);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 0.55em;
+  text-align: var(--bible-head-align, inherit);
+}
+
+
+/* A solid box behind each projected line (Settings ▸ Presentation ▸ Line
+   background): one box per line / verse, hugging its own words and sitting
+   where they sit (--ln-margin follows the chosen text alignment). */
+.out-lines .ln,
+.out-verses .ln {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--ln-margin, 0 auto);
+  padding: 0.06em 0.3em;
+  border-radius: 0.12em;
+}
+/* the same box on the control screen's slide minis */
+.mini .ln {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--ln-margin, 0 auto);
+  padding: 0.04em 0.26em;
+  border-radius: 0.1em;
+}
+
+.out-verses .vnum {
+  font-size: 0.6em;
+  color: var(--accent);
+  margin-right: 0.35em;
+}
+
+/* The reference tag rides inside the right margin: 30% of it (exactly the
+   old fixed 2.4 units at the default 8%), never closer than 2.4 units. */
+.out-ref {
+  position: absolute;
+  right: calc(max(2.4, var(--m-right, 8) * 0.3) * var(--uw));
+  bottom: calc(var(--m-bottom, 6) * var(--u) / 2);
+  font-family: var(--font-label, inherit);
+  font-size: clamp(13px, calc(1.7 * var(--u)), 20px);
+  color: rgba(255, 255, 255, 0.75); /* unchanged: this is the caption's own colour */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em; /* Scripture's heading typography */
+}
+
+body.output.blacked #out-text { display: none !important; }
+body.output.blacked .out-ref { display: none; }
+
+/* --- control-screen preview: the output page, scaled down ------------------ */
+/* Preview on top of the slides, centred and 500px wide, with Prev / Next
+   right under it. Change both 500px values to resize. */
+.now-card { position: static; margin: 0 0 12px; padding: 12px 14px; }
+.now-layout {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.now-info { min-width: 0; width: 100%; }
+.now-index { color: var(--muted); font-size: 13px; }
+.now-layout .transport { margin-top: 0; }
+.now-layout .transport,
+.now-layout .stage-check { width: min(100%, 500px); align-self: center; }
+.now-layout .stage-check { width: auto; }
+.monitors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* two equal screens, side by side */
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+}
+.monitors > .now-preview { width: 100%; min-width: 0; }
+@media (max-width: 600px) { .monitors { grid-template-columns: 1fr; } }
+.mon-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.mon-title.live { color: var(--danger); display: flex; align-items: center; gap: 6px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 8px rgba(229, 83, 75, 0.8); }
+#live-frame { border-color: rgba(229, 83, 75, 0.55); }
+.now-layout .transport { gap: 6px; }
+.now-layout .transport .btn { padding: 5px 0; font-size: 13px; }
+.now-preview { position: relative; width: 100%; }
+.slides-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.slides-head h2 { margin: 0; }
+.now-layout .stage-check { align-self: center; font-size: 12px; }
+.now-preview .mon-frame { margin-top: 0; }
+.now-preview .badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  background: rgba(10, 12, 18, 0.75);
+}
+
+/* Go Live: dim until a slide is staged, then it lights up */
+#btn-golive:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #14161c; }
+.top-right .btn.active-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* Top-bar buttons: rounded pills with an icon; "Present Screen" is the main one. */
+.top-right .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.top-right .btn svg { flex: none; }
+.top-right .btn:not(.primary):not(.active-danger):hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+.top-right .btn.primary { box-shadow: 0 4px 14px rgba(255, 209, 101, 0.22); }
+.top-right .btn.primary:hover { box-shadow: 0 6px 18px rgba(255, 209, 101, 0.34); }
+.top-right .btn.active-danger { box-shadow: 0 4px 14px rgba(229, 83, 75, 0.32); }
+.top-right .btn.on {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.top-right .btn:active { transform: translateY(1px); }
+
+/* Control screen: the window itself never scrolls. The top bar and the
+   now-playing card stay put, and only the slide list scrolls inside its own
+   card. (On a narrow window the page scrolls normally instead.) */
+@media (min-width: 941px) {
+  body.present-page {
+    height: var(--ui-vh);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body.present-page .topbar { flex: none; }
+  body.present-page main.wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+  body.present-page .control-grid { height: 100%; align-items: stretch; }
+  body.present-page .control-grid > div {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* left column only scrolls if its cards do not fit the window height */
+  body.present-page .control-grid > div:first-child { overflow-y: auto; }
+  body.present-page .now-card { flex: none; margin: 0 0 8px; }
+  body.present-page .slides-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+  body.present-page .slides-card .sl-groups {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+  }
+}
+
+.mon-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar, 16 / 9);
+  margin-top: 8px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.mon-wait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mon-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: calc(1920px / var(--ar, 1.7778));
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* Live-output tile: pure black while the projector window is not open */
+.mon-frame.off .mon-iframe,
+.mon-frame.off .mon-wait { visibility: hidden; }
+.mon-frame.off { background: #000; }
+.now-preview.off .live-dot { background: var(--muted); box-shadow: none; animation: none; }
+.slide-chip.staged { outline: 2px dashed var(--accent); outline-offset: -2px; }
+
+/* --- clear screen: background stays, all text hidden ---------------------- */
+.out-ref { transition: opacity 0.3s ease; }
+body.output.cleared #out-text,
+body.output.cleared .out-ref { opacity: 0 !important; }
+
+/* --- logo screen: stands in for the black screen ------------------------ */
+
+#out-logo {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+}
+
+#out-logo img,
+#out-logo video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+body.output.logo-on #out-logo { display: block; }
+
+/* --- opening splash ------------------------------------------------------ */
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--ui-vh) * 0.035);
+  transition: opacity 0.5s ease;
+}
+
+#splash.fade { opacity: 0; }
+
+#splash img {
+  width: min(58vw, 460px);
+  height: auto;
+  display: block;
+}
+
+#splash .splash-name {
+  color: #fff;
+  font-size: clamp(16px, 2.6vmin, 24px);
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-indent: 0.45em; /* keeps the tracked-out text visually centred */
+  text-transform: uppercase;
+}
+
+/* --- empty states ------------------------------------------------------- */
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 26px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty b { color: var(--text); }
+
+/* --- countdown / timer ------------------------------------------------------ */
+
+.cd-readout {
+  font-size: 38px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 0;
+  margin-bottom: 12px;
+}
+.cd-presets { display: flex; gap: 6px; align-items: end; margin-bottom: 12px; }
+
+/* on the projector: above the words and above the logo screen */
+#out-countdown {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--m-top, 6) * var(--u)) calc(var(--m-right, 8) * var(--uw)) calc(var(--m-bottom, 6) * var(--u)) calc(var(--m-left, 8) * var(--uw));
+  color: #fff;
+  text-shadow: var(--out-shadow, 0 3px 18px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.9));
+  pointer-events: none;
+}
+#out-countdown.on { display: flex; }
+#out-countdown .cd-time {
+  font-family: var(--font-body, inherit);
+  font-weight: 550; /* Scripture's verse weight; colour stays the countdown's */
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#out-countdown .cd-label {
+  font-family: var(--font-label, var(--font-body, inherit));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2em;
+}
+#out-countdown .cd-label:empty { display: none; }
+/* ring clock style: the words stay above the progress dial drawn behind them */
+#out-countdown.cd-style-ring .cd-time,
+#out-countdown.cd-style-ring .cd-label,
+#out-countdown.cd-style-ring .cd-sub { position: relative; z-index: 1; }
+/* the ring and a library-media background are absolute overlays on the host:
+   never flex items (the ring used to take the top slot of the column and push
+   the words down on the projector, while the preview — where it was absolute
+   — looked right). app.css carries the same rules unlayered. */
+.cd-ring { position: absolute; z-index: 0; pointer-events: none; overflow: visible; }
+.cd-bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.cd-bg-layer img, .cd-bg-layer video { display: block; width: 100%; height: 100%; object-fit: cover; }
+#out-countdown .cd-label, #out-countdown .cd-time, #out-countdown .cd-sub { position: relative; z-index: 1; }
+
+/* --- worship setlist -------------------------------------------------------- */
+
+.sl-list { display: grid; gap: 6px; margin-top: 10px; }
+.sl-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* a narrow left column drops the actions onto a second line rather than
+     letting them spill out of the card and over the slides panel */
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 6px 5px 10px;
+  cursor: pointer;
+}
+.sl-item .sl-num { color: var(--muted); font-size: 12px; font-weight: 700; min-width: 16px; }
+.sl-item .sl-name {
+  flex: 1 1 140px;
+  min-width: 140px;   /* a readable title always keeps its room on line one */
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sl-item .btn { min-width: 26px; padding: 3px 6px; line-height: 1.2; }
+.sl-item.picked { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.sl-item.live { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sl-item.live .sl-num { color: var(--accent); }
+/* the "On screen" marker: a deck that is loaded but not part of the service */
+.sl-item .sl-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sl-item.sl-off { background: transparent; border-style: dashed; cursor: default; }
+
+/* hide the "same as live" / "staged" badge on the preview */
+#preview-badge { display: none !important; }
+
+/* --- sermon slide editor: pointer + phrases, per-slide look ------------------ */
+
+.sp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.sp-row label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.slide-edit .sp-row input[type="number"],
+.ly-slides-panel .sp-row input[type="number"] { width: 84px; }
+.slide-edit .sp-row input[type="color"],
+.ly-slides-panel .sp-row input[type="color"] { width: 54px; height: 36px; padding: 2px; }
+.slide-edit .sp-row select,
+.ly-slides-panel .sp-row select { padding: 7px 9px; }
+
+.sp-box {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100%, 460px);
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* The words live in their own frame: full-bleed with the usual centred
+   layout, or shrink-wrapped and dragged anywhere on the slide — the dragged
+   spot is stored as box_x / box_y (% of the stage from its top-left). */
+.sp-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  padding: 4% 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.sp-frame.placed {
+  inset: auto;
+  width: auto;
+  max-width: 62%;
+  height: auto;
+  padding: 0;
+}
+
+/* ⠿ grab handle: drag the text box anywhere on the slide */
+.sp-drag {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 4;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: grab;
+  opacity: 0.75;
+}
+.sp-drag:hover { opacity: 1; border-color: var(--accent); }
+.sp-drag:active { cursor: grabbing; }
+
+/* the slide's chosen background behind the words on the editing canvas
+   (images sit as a still, videos as one paused frame) */
+.sp-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* the slide is edited right on this canvas, PowerPoint-style */
+.sp-canvas { cursor: text; }
+.sp-canvas:focus-within { border-color: var(--accent); }
+
+.sp-point,
+.sp-lines {
+  max-width: 100%;
+  outline: none;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+/* line spacing is the per-slide Line spacing control (--lh), else the default */
+.sp-point { font-weight: 800; line-height: var(--lh, 1.1); margin-bottom: 0.3em; }
+.sp-lines { font-weight: 650; line-height: var(--lh, 1.35); white-space: pre-wrap; }
+/* font sizes come from the per-slide --px the editor sets, like the projector */
+.sp-point { font-size: calc(var(--px, 110) * 100cqw / 1920); }
+.sp-lines { font-size: calc(var(--px, 48) * 100cqw / 1920); }
+/* an empty region still takes a line so it can be clicked into */
+.sp-point.is-empty::before,
+.sp-lines.is-empty::before {
+  content: attr(data-ph);
+  color: rgba(255, 255, 255, 0.32);
+  font-weight: 500;
+  pointer-events: none;
+}
+.sp-point.is-empty, .sp-lines.is-empty { min-height: 1.2em; }
+/* a faint outline only while typing, so it reads as an editable field */
+.sp-point:focus, .sp-lines:focus { text-shadow: none; }
+
+/* sermon pointer on the projector */
+.out-point {
+  font-family: var(--font-label, var(--font-body, inherit));
+  font-weight: 800;
+  line-height: var(--lh, 1.1);
+  margin-bottom: 0.3em;
+  max-width: 100%;
+}
+
+/* --- sermon / lyric slide editor: make the ↑ ↓ ✕ buttons easy to see ------ */
+.slide-edit .row .btn {
+  min-width: 34px;
+  height: 32px;
+  padding: 4px 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  background: #2a3345;
+  border: 1px solid #4a5874;
+  opacity: 1;
+}
+.slide-edit .row .btn:hover:not(:disabled) {
+  color: #14161c;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.slide-edit .row .btn:disabled {
+  opacity: 0.35;
+}
+/* keep the delete (✕) button recognisably red */
+.slide-edit .row .btn.danger {
+  color: #ff8f88;
+  border-color: rgba(229, 83, 75, 0.7);
+}
+.slide-edit .row .btn.danger:hover:not(:disabled) {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+/* --- confirm / prompt dialogs (api.js: confirmBox, promptBox) ------------- */
+.dlg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;      /* centred in the app, both ways */
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 8, 12, 0.66);
+  backdrop-filter: blur(3px);
+  animation: dlg-fade 0.14s ease-out;
+}
+.dlg-backdrop.closing { opacity: 0; transition: opacity 0.12s ease; }
+
+.dlg {
+  width: min(420px, 100%);
+  padding: 26px 26px 22px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  animation: dlg-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.dlg-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: rgba(255, 209, 101, 0.14);
+}
+.dlg.danger .dlg-icon { color: #ff8f88; background: rgba(229, 83, 75, 0.16); }
+.dlg-title { margin: 0 0 8px; font-size: 20px; }
+.dlg-msg { margin: 0 0 22px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.dlg-msg p { margin: 0 0 6px; }
+.dlg-msg p:first-child { color: var(--text); }
+.dlg-input { width: 100%; margin: 4px 0 22px; padding: 10px 12px; font-size: 15px; text-align: left; }
+.dlg-actions { display: flex; gap: 10px; }
+.dlg-actions .btn { flex: 1; justify-content: center; padding: 10px 14px; font-size: 15px; }
+.btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger-solid:hover { background: #f06a62; border-color: #f06a62; }
+
+@keyframes dlg-fade { from { opacity: 0; } }
+@keyframes dlg-pop { from { opacity: 0; transform: scale(0.94) translateY(6px); } }
+
+/* --- themed scrollbars (every scrollbar in the app) -------------------- */
+:root {
+  color-scheme: dark;
+  --sb-track: transparent;
+  --sb-thumb: #323a4a;
+  --sb-thumb-hover: #4a5670;
+}
+html, body, .modal, textarea, select, pre, div { color-scheme: dark; }
+
+/* Chromium / Edge / Safari: full custom styling (page, modals, lists,
+   filmstrip, textareas, dropdowns, any new element). */
+::-webkit-scrollbar { width: 12px; height: 12px; background: var(--sb-track); }
+::-webkit-scrollbar-track { background: var(--sb-track); }
+::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:active { background: var(--accent); background-clip: padding-box; }
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+textarea::-webkit-resizer {
+  background: linear-gradient(135deg, transparent 0 50%, var(--muted) 50% 56%, transparent 56% 70%, var(--muted) 70% 76%, transparent 76%);
+}
+
+/* Firefox only (applying this in Chromium would disable the rules above). */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+}
+
+/* --- lyric editor opens as a page, not a popup -------------------------- */
+/* editors.js adds .backdrop-page / .modal-page. The top bar stays visible,
+   there is no dimmed overlay, and the form sits in a centered column. */
+.modal-backdrop.backdrop-page {
+  top: 56px;
+  background: var(--bg);
+  display: block;
+  padding: 0;
+  overflow-y: auto;
+}
+.modal-backdrop.backdrop-page .modal.modal-page {
+  width: min(1040px, 100%);
+  max-height: none;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.modal-page textarea.lyric-slide-body { min-height: calc(var(--ui-vh) * 0.55) !important; }
+
+/* --- video controls: one slim row ---------------------------------------- */
+#video-card { padding: 6px 10px; margin-bottom: 8px; }
+.vid-bar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.vid-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.vid-bar .btn svg { flex: none; }
+.vid-bar .btn.primary { padding-left: 12px; padding-right: 14px; }
+.vid-bar .vid-time {
+  flex: none;
+  min-width: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-align: right;
+}
+.vid-bar .vid-time.dim { color: var(--muted); text-align: left; }
+.vid-bar input[type="range"] { margin: 0; }
+.vid-bar #vid-seek { flex: 1 1 auto; min-width: 60px; }
+.vid-bar .vid-vol {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Loop toggles sit on their own row: the transport row above is nowrap and
+   already full. */
+.vid-loops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.vid-loops .check { white-space: nowrap; }
+
+/* ======================================================================
+   Modern polish — smoother motion, softer depth, consistent controls.
+   Appended last so it refines the rules above. Nothing here touches the
+   projector (body.output): every rule is scoped to the control screens.
+   ====================================================================== */
+
+:root {
+  --radius: 14px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ring: 0 0 0 3px rgba(255, 209, 101, 0.22);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.26);
+  --edge: rgba(255, 255, 255, 0.07);
+}
+
+html { scroll-behavior: smooth; }
+::selection { background: rgba(255, 209, 101, 0.3); color: #fff; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+
+/* soft ambient glow behind the app */
+body:not(.output) {
+  background:
+    radial-gradient(900px 520px at 8% -12%, rgba(255, 209, 101, 0.06), transparent 62%),
+    radial-gradient(800px 480px at 100% 0%, rgba(90, 120, 200, 0.05), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* --- top bar: frosted glass ---------------------------------------------- */
+.topbar {
+  background: rgba(20, 24, 32, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid var(--edge);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.logo { box-shadow: 0 4px 14px rgba(255, 209, 101, 0.28); }
+.nav-link {
+  border-radius: 999px;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.nav-link.active { box-shadow: 0 4px 14px rgba(255, 209, 101, 0.25); }
+
+/* --- tabs ------------------------------------------------------------------ */
+.tabs { border-bottom-color: var(--edge); }
+.tab {
+  border-radius: 10px 10px 0 0;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.tab:hover { background: rgba(255, 255, 255, 0.04); }
+.tab-panel.active { animation: rise 0.28s var(--ease); }
+
+/* --- cards ------------------------------------------------------------------ */
+.card,
+.list-card {
+  border-color: var(--edge);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0) 55%),
+    var(--panel);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.list-card:hover {
+  border-color: rgba(255, 209, 101, 0.35);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+h2 { letter-spacing: 0.01em; }
+.badge { transition: border-color 0.2s, color 0.2s; }
+
+/* --- buttons ---------------------------------------------------------------- */
+.btn {
+  border-radius: var(--radius-sm);
+  border-color: var(--edge);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease), transform 0.12s var(--ease), color 0.18s var(--ease);
+}
+.btn:hover:not(:disabled) {
+  background: #263043;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); box-shadow: none; }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn.primary {
+  background: linear-gradient(180deg, #ffdf8c, #ffd165 55%, #f4c04c);
+  border-color: rgba(255, 209, 101, 0.9);
+  box-shadow: 0 4px 14px rgba(255, 209, 101, 0.2);
+}
+.btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe7a6, #ffd978 55%, #ffc94f);
+  box-shadow: 0 8px 22px rgba(255, 209, 101, 0.32);
+}
+.btn.danger:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(229, 83, 75, 0.25); }
+.btn.ghost:hover:not(:disabled) { box-shadow: none; transform: none; }
+.btn:disabled { opacity: 0.4; }
+/* section buttons in the lyric editor read as chips */
+#section-tags .btn { border-radius: 999px; padding: 5px 14px; }
+
+/* --- lyric editor: slide settings (one look for the whole song) ---------- */
+.ly-slides-panel {
+  margin-top: 14px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.ly-slides-title {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ly-stage { margin-top: 12px; }
+
+/* --- form fields ----------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+select,
+textarea {
+  border-radius: var(--radius-sm);
+  background: rgba(8, 10, 14, 0.62);
+  border-color: rgba(255, 255, 255, 0.09);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):hover,
+select:hover,
+textarea:hover { border-color: rgba(255, 255, 255, 0.2); }
+input:focus:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  background: rgba(8, 10, 14, 0.85);
+}
+select { cursor: pointer; }
+input[type="color"] { border-radius: var(--radius-sm); cursor: pointer; }
+.field > span { letter-spacing: 0.02em; }
+label.check { transition: color 0.15s; }
+label.check:hover { color: #fff; }
+
+/* --- slide cards / thumbnails ------------------------------------------------ */
+.slide-chip {
+  border-radius: 12px;
+  border-color: var(--edge);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.slide-chip:hover { border-color: rgba(255, 209, 101, 0.4); background: #212735; }
+.slide-chip.current { box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(255, 209, 101, 0.14); }
+.slide-thumb {
+  border-radius: 12px;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
+}
+.slide-thumb:hover { border-color: rgba(255, 209, 101, 0.4); background: rgba(255, 255, 255, 0.04); }
+.slide-thumb.active { box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(255, 209, 101, 0.14); }
+.slide-thumb:focus-visible { outline: none; box-shadow: var(--ring); }
+.thumb-box { border-radius: 8px; }
+.lyric-slide, .slide-edit { border-radius: 12px; border-color: var(--edge); }
+.sp-box { border-radius: 12px; border-color: var(--edge); }
+.sl-item { border-radius: 10px; border-color: var(--edge); transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.sl-item:hover { border-color: rgba(255, 255, 255, 0.16); }
+
+/* --- preview / live monitors -------------------------------------------------- */
+.now-card {
+  border-radius: var(--radius);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-soft);
+}
+.mon-frame { border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.live-dot { animation: dot-glow 1.8s ease-in-out infinite; }
+
+/* --- popups, menus, toasts -------------------------------------------------- */
+.modal-backdrop {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.2s var(--ease);
+}
+.modal { border-radius: 16px; border-color: var(--edge); animation: rise 0.26s var(--ease); }
+.modal.modal-full, .modal.modal-page { border-radius: 0; }
+.toast {
+  border-radius: 12px;
+  background: rgba(28, 33, 43, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  animation: rise 0.28s var(--ease);
+}
+.ac-menu { border-radius: 8px; border-color: var(--edge); animation: rise 0.16s var(--ease); }
+.ac-item { transition: background 0.12s; }
+.slide-menu { border-radius: 12px !important; animation: rise 0.14s var(--ease); }
+.dlg { border-radius: 18px; }
+.empty { border-radius: var(--radius); background: rgba(255, 255, 255, 0.015); }
+
+/* --- sliders: a little feedback while dragging --------------------------------- */
+input[type="range"].slider::-webkit-slider-runnable-track { transition: background 0.1s linear; }
+input[type="range"].slider:active::-webkit-slider-thumb { transform: scale(1.18); }
+
+/* respect the OS "reduce motion" setting (control screens only, never the projector) */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.output) *,
+  body:not(.output) *::before,
+  body:not(.output) *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ============================================================ preview-first
+   Loads only ever stage, so the control screen needs to say clearly what is
+   on the projector, what is waiting in Preview, and which button moves one
+   to the other. Everything below is presentation polish for that flow. */
+
+/* --- transport: Go Live is the single action that changes the projector --- */
+#btn-golive {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #ffe6a0, var(--accent));
+  border-color: rgba(255, 209, 101, 0.55);
+  color: #241c00;
+  box-shadow: 0 6px 18px rgba(255, 209, 101, 0.22);
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease),
+    filter 0.16s var(--ease), background 0.16s var(--ease), color 0.16s var(--ease);
+}
+#btn-golive:not(:disabled) {
+  background: linear-gradient(180deg, #ffe6a0, var(--accent));
+  border-color: rgba(255, 209, 101, 0.75);
+  color: #241c00;
+}
+#btn-golive:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(255, 209, 101, 0.36);
+  filter: brightness(1.03);
+}
+#btn-golive:not(:disabled):active { transform: translateY(0); box-shadow: 0 4px 12px rgba(255, 209, 101, 0.24); }
+#btn-golive:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+/* Discard sits beside it: throws the staged deck away, never the projector */
+#btn-discard {
+  flex: 0 0 auto;
+  background: transparent;
+  border-color: rgba(229, 83, 75, 0.45);
+  color: #ff9d97;
+  font-weight: 600;
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+#btn-discard:hover { background: rgba(229, 83, 75, 0.16); border-color: var(--danger); color: #ffd8d5; }
+#btn-discard[hidden] { display: none; }
+
+.transport .btn { border-radius: 10px; }
+/* Prev and Next share the row equally (flex 1 1 0, content padding only):
+   Next used to claim `flex: 1 1 auto` and Prev `0 0 auto`, which rendered
+   them 67px vs 232px — a stub next to a slab. Go Live takes a third. */
+.transport #btn-prev { flex: 1 1 0; padding-left: 16px; padding-right: 16px; }
+.transport #btn-next { flex: 1 1 0; }
+
+/* --- the badge over the Preview monitor (it used to be switched off) ------- */
+#preview-badge {
+  display: inline-flex !important;
+  align-items: center;
+  left: 8px;
+  top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.78);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+#preview-badge.amber {
+  background: rgba(255, 209, 101, 0.95);
+  border-color: transparent;
+  color: #2a2000;
+}
+
+/* a deck is waiting behind the Preview monitor: ring it in the staging colour */
+.now-preview.staging .mon-frame {
+  border-color: rgba(255, 209, 101, 0.75);
+  box-shadow: 0 0 0 1px rgba(255, 209, 101, 0.45), 0 8px 26px rgba(0, 0, 0, 0.4);
+}
+.now-preview.staging .mon-title { color: var(--accent); }
+.now-preview .mon-frame { transition: border-color 0.24s var(--ease), box-shadow 0.24s var(--ease); }
+
+/* --- the Slides card header ------------------------------------------------ */
+.slides-head .badge {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 11.5px;
+  animation: fade-in 0.24s var(--ease);
+}
+
+/* --- slide cards ----------------------------------------------------------- */
+.slide-chip {
+  border-radius: 12px;
+  transition: transform 0.16s var(--ease), border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease), background 0.16s var(--ease);
+}
+.slide-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 209, 101, 0.35);
+  box-shadow: var(--shadow-soft);
+}
+.slide-chip:active { transform: translateY(0); }
+.slide-chip.current {
+  background: #20252f;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(255, 209, 101, 0.16);
+  transform: translateY(-2px);
+  color: var(--text);
+}
+/* a whole deck waiting in preview: every card is part of it */
+.slide-chip.previewing { border-style: dashed; }
+.slide-chip.previewing.current { border-style: solid; }
+.slide-chip.staged { outline: 2px dashed var(--accent); outline-offset: -2px; }
+
+.chip-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 5px;
+}
+.slide-chip .chip-head b {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-num {
+  flex: 0 0 auto;
+  min-width: 19px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.slide-chip.current .chip-num {
+  background: var(--accent);
+  border-color: transparent;
+  color: #241c00;
+}
+/* the delete corner returns to being part of the header row */
+.slide-chip .chip-del {
+  position: static;
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+/* --- scripture history
+   The last passages searched, as chips under the reference box. A chip only
+   fills the fields in — loading is still the operator's own press. */
+.hist-chip {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease), color 0.16s var(--ease),
+    background 0.16s var(--ease);
+}
+.hist-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hist-chip > i {
+  font-style: normal;
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.hist-chip:hover {
+  border-color: rgba(255, 209, 101, 0.45);
+  color: var(--text);
+}
+.hist-chip:hover > i { color: var(--accent); border-color: rgba(255, 209, 101, 0.35); }
+.hist-chip:active { transform: translateY(1px); }
+
+/* ======================================================================
+   Modern refresh (v12) — the full dark + amber/gold pass.
+   Appended last so it wins the cascade. Every rule is scoped away from
+   the projector (never body.output): this layer only dresses the control
+   screens. DOM structure, IDs and class names are untouched.
+   ====================================================================== */
+
+:root {
+  --bg: #0b0d12;                 /* deeper base so panels read as layers */
+  --panel: #141821;
+  --panel-2: #1a1f2b;
+  --line: #252c3a;
+  --text: #eef1f7;
+  --muted: #949db1;
+  --accent: #ffd165;             /* the projector's own gold — unchanged */
+  --accent-strong: #ffd165;
+  --gold-soft: rgba(255, 209, 101, 0.14);
+  --gold-line: rgba(255, 209, 101, 0.32);
+  --radius: 14px;
+  --radius-sm: 11px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ring: 0 0 0 3px rgba(255, 209, 101, 0.24);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.3);
+  --edge: rgba(255, 255, 255, 0.07);
+}
+
+/* --- ambient background as a fixed layer (replaces background-attachment:
+       fixed, which forces full-page repaints on scroll and was a real cost
+       on long library pages). A fixed ::before holds the gradients. ----- */
+body:not(.output) { background: var(--bg); }
+body:not(.output)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 8% -12%, rgba(255, 209, 101, 0.07), transparent 62%),
+    radial-gradient(800px 480px at 100% 0%, rgba(96, 128, 210, 0.05), transparent 60%),
+    radial-gradient(700px 700px at 50% 120%, rgba(255, 209, 101, 0.04), transparent 65%);
+}
+/* everything the operator sees sits above that layer */
+body:not(.output) > * { position: relative; z-index: 1; }
+/* …except the overlays that must COVER the page. Their own rules are plain
+   classes (0-1-0) and lose to the line above (0-1-1), which turned every
+   body-level overlay into an in-flow block at the bottom of <body>: the
+   "Unsaved changes" confirm opened off-screen (the editor looked locked),
+   the lyric editor sat below the page content, and the scripture
+   autocomplete dropped to the page end. Naming them as body children
+   (0-2-1) lets their declared fixed stacking win again. */
+body:not(.output) > .modal-backdrop { position: fixed; z-index: 60; }
+body:not(.output) > .dlg-backdrop { position: fixed; z-index: 400; }
+body:not(.output) > .ac-menu { position: fixed; z-index: 70; }
+
+/* --- top bar: darker frosted glass + a hairline gold seam ----------------- */
+.topbar {
+  background: rgba(15, 18, 25, 0.82);
+  border-bottom-color: rgba(255, 209, 101, 0.16);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+/* --- tabs: pill-style, the active one filled gold-on-dark ---------------- */
+.tabs { border-bottom-color: transparent; gap: 4px; }
+.tab {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 7px 15px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  transition: color 0.18s var(--ease), background 0.18s var(--ease),
+    border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+.tab.active {
+  background: linear-gradient(180deg, rgba(255, 209, 101, 0.18), rgba(255, 209, 101, 0.1));
+  border-color: var(--gold-line);
+  color: var(--accent);
+  box-shadow: 0 4px 14px rgba(255, 209, 101, 0.14);
+}
+
+/* --- cards: layered panels with a soft top light and a gold hover seam --- */
+.card,
+.list-card,
+.now-card,
+.slide-chip,
+.lyric-slide,
+.slide-edit,
+.sp-box,
+.sl-item {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 60%),
+    var(--panel);
+  border-color: var(--edge);
+  box-shadow: var(--shadow-soft);
+}
+.list-card:hover,
+.card:hover { border-color: var(--gold-line); }
+.empty {
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--muted);
+}
+
+/* --- buttons: taller hit targets, consistent radius, gold primaries ------ */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.btn.primary {
+  background: linear-gradient(180deg, #ffe094, #ffd165 55%, #f5c14e);
+  border-color: rgba(255, 209, 101, 0.85);
+  color: #241c00;
+}
+.btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe9b0, #ffd978 55%, #ffca55);
+}
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.btn:disabled { opacity: 0.38; }
+
+/* --- form fields: inset dark wells, gold focus --------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+select,
+textarea {
+  background: rgba(6, 8, 12, 0.7);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):hover,
+select:hover,
+textarea:hover { border-color: rgba(255, 255, 255, 0.22); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  background: rgba(6, 8, 12, 0.9);
+}
+input[type="checkbox"] { accent-color: var(--accent); }
+select { cursor: pointer; }
+.field > span { color: var(--muted); letter-spacing: 0.03em; }
+
+/* --- badges & chips ------------------------------------------------------- */
+.badge {
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.04);
+}
+.badge.amber {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--accent);
+}
+.chips { gap: 8px; }
+
+/* --- transport bar --------------------------------------------------------- */
+.transport .btn { border-radius: var(--radius-sm); }
+#btn-prev, #btn-next { min-height: 40px; }
+
+/* Go Live breathes gently while a deck is staged, so the one button that
+   changes the projector is impossible to miss. Motion-safe by design. */
+#btn-golive:not(:disabled) {
+  animation: golive-breathe 2.6s ease-in-out infinite;
+}
+@keyframes golive-breathe {
+  0%, 100% { box-shadow: 0 6px 18px rgba(255, 209, 101, 0.22), 0 0 0 0 rgba(255, 209, 101, 0.32); }
+  50% { box-shadow: 0 8px 24px rgba(255, 209, 101, 0.34), 0 0 0 7px rgba(255, 209, 101, 0); }
+}
+
+/* --- monitors: darker stage, crisper frames -------------------------------- */
+.mon-frame {
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.mon-title { letter-spacing: 0.03em; }
+#preview-badge { letter-spacing: 0.05em; }
+
+/* --- filmstrip chips -------------------------------------------------------- */
+.slide-chip { border-radius: 12px; }
+.slide-chip.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(255, 209, 101, 0.18);
+}
+.chip-num {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--edge);
+}
+
+/* --- toasts & modals: glass + gold seam ------------------------------------ */
+.toast {
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: rgba(22, 26, 35, 0.94);
+  box-shadow: var(--shadow);
+}
+.modal {
+  border-radius: 18px;
+  border-color: rgba(255, 209, 101, 0.22);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 40%), var(--panel);
+  box-shadow: var(--shadow);
+}
+.modal-backdrop { background: rgba(4, 5, 8, 0.66); }
+.ac-menu, .slide-menu, .dlg {
+  border-color: rgba(255, 209, 101, 0.18);
+  background: var(--panel-2);
+}
+
+/* --- scrollbars: slim, gold-on-hover --------------------------------------- */
+* { scrollbar-width: thin; scrollbar-color: #2c3444 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #2c3444;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 209, 101, 0.5); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* --- links ------------------------------------------------------------------ */
+a { transition: color 0.15s var(--ease); }
+a:hover { color: #ffe09a; }
+
+/* --- performance: only animate properties that do not trigger layout ------ */
+.btn, .tab, .card, .list-card, .slide-chip, .badge, .toast {
+  will-change: auto;
+}
+@supports (content-visibility: auto) {
+  .tab-panel:not(.active) { content-visibility: auto; }
+}
+
+/* respect reduced motion for everything this layer adds */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.output) #btn-golive:not(:disabled) { animation: none; }
+}
+
+/* ==========================================================================
+   v13 — Service Setlist centre column, kind badges, smaller monitors.
+   Everything here only styles what v13 added; the projector
+   screen (body.output base rules) is never redefined.
+   ========================================================================== */
+
+/* --- Service Setlist card (left column) ---------------------------------- */
+.sl-meta { gap: 8px; }
+.sl-meta .field { min-width: 0; }
+
+.sl-item .sl-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.sl-item .sl-acts .btn { opacity: 0.55; transition: opacity 0.15s var(--ease); }
+.sl-item:hover .sl-acts .btn,
+.sl-item:focus-within .sl-acts .btn { opacity: 1; }
+/* a countdown whose clock is running */
+.sl-item.counting {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 209, 101, 0.35);
+}
+.sl-item.counting .sl-num { color: var(--accent); }
+
+/* kind pills — shared by the setlist rows and the group headers */
+.sl-kind {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.k-lyric { color: #7ee787; }
+.k-scripture { color: #79c0ff; }
+.k-pptx { color: #ffa657; }
+.k-video { color: #d2a8ff; }
+.k-file { color: #a5d6ff; }
+.k-image { color: #ff7b72; }
+.k-countdown { color: #f0b429; }
+.k-live { color: var(--accent); }
+
+/* --- centre: grouped slide rows ------------------------------------------ */
+.sl-groups {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.sl-group {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.015);
+  overflow: hidden;
+}
+.sl-group.active {
+  border-color: rgba(255, 209, 101, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 209, 101, 0.25);
+}
+.slg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.sl-group.active .slg-head { background: rgba(255, 209, 101, 0.08); }
+.slg-chips {
+  display: grid;
+  /* a wider minimum column = fewer, bigger slide cards on screen */
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+/* v13: the slide cards grew so the words on them are readable at a glance */
+.slg-chips .slide-chip { min-height: 128px; }
+
+/* --- right: Preview / Live tiles a little smaller (lighter workload) ----- */
+.monitors {
+  width: min(100%, 640px);
+  margin: 0 auto;
+}
+
+
+/* ==========================================================================
+   v14 - ProPresenter restyle: flat neutral-gray chrome, a slim top bar,
+   uppercase micro-labels, full-width group header bars, slide labels as a
+   bottom strip over wide thumbnails, and a three-column control screen
+   (playlist | slide rows | preview/live rail). Control screens only:
+   body.output keeps its own rules and --accent stays #ffd165.
+   ========================================================================== */
+
+/* --- palette: flat neutral grays, no blue tints, no gradients ------------ */
+:root {
+  --bg: #1b1b1b;
+  --panel: #232323;
+  --panel-2: #2a2a2a;
+  --line: #343434;
+  --text: #e9e9e9;
+  --muted: #9a9a9a;
+  --accent: #ffd165;
+  --accent-strong: #ffd165;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --edge: rgba(255, 255, 255, 0.08);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --shadow-soft: none;
+}
+body:not(.output)::before { background: var(--bg); }
+
+/* --- top bar: a slim flat strip ------------------------------------------ */
+.topbar {
+  height: 46px;
+  gap: 16px;
+  padding: 0 14px;
+  background: #161616;
+  border-bottom: 1px solid #000;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.brand { gap: 8px; font-size: 14px; }
+.topbar .logo { width: 26px; height: 26px; border-radius: 4px; font-size: 13px; }
+.nav { gap: 2px; }
+.nav-link {
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.nav-link.active {
+  background: transparent;
+  color: var(--accent);
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.top-right .btn,
+.top-right .btn.primary,
+.top-right .btn.active-danger {
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+.top-right .btn.primary { background: var(--accent); border-color: var(--accent); color: #241c00; }
+.top-right .btn.primary:hover,
+.top-right .btn.primary:hover:not(:disabled) { background: #ffdd8f; box-shadow: none; }
+
+/* --- flat panels --------------------------------------------------------- */
+.card,
+.list-card,
+.now-card,
+.slide-chip,
+.lyric-slide,
+.slide-edit,
+.sp-box,
+.sl-item {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.card:hover,
+.list-card:hover { border-color: var(--line); }
+.empty { background: transparent; border-color: rgba(255, 255, 255, 0.14); }
+
+/* --- uppercase micro-labels ----------------------------------------------- */
+.card > h2,
+.list-card h2,
+.slides-head h2,
+.panel-head h2,
+.modal h2 {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.card > h3 {
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+label.field > span,
+.field > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* --- inputs: flat wells --------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+select,
+textarea {
+  background: #1e1e1e;
+  border-color: #3a3a3a;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):hover,
+select:hover,
+textarea:hover { border-color: #4a4a4a; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  background: #1e1e1e;
+  border-color: var(--accent);
+}
+
+/* --- tabs: flat underline -------------------------------------------------- */
+.tabs { gap: 0; border-bottom-color: #000; }
+.tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  margin-bottom: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tab:hover { background: transparent; color: var(--text); }
+.tab.active {
+  background: transparent;
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+/* --- buttons: flat gold primaries ------------------------------------------ */
+.btn {
+  border-radius: 6px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #241c00;
+}
+.btn.primary:hover:not(:disabled) {
+  background: #ffdd8f;
+  border-color: var(--accent);
+}
+
+/* --- three columns: playlist | slide rows | preview/live rail -------------- */
+@media (min-width: 941px) {
+  body.present-page .control-grid {
+    grid-template-columns: 340px minmax(0, 1fr) 400px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body.present-page .control-grid > div:nth-child(3) { overflow-y: auto; }
+  body.present-page .now-card { padding: 12px; }
+  body.present-page .now-card .monitors {
+    grid-template-columns: 1fr;
+    width: 100%;
+    margin: 0;
+    gap: 10px;
+  }
+}
+@media (min-width: 1360px) {
+  body.present-page .control-grid { grid-template-columns: 320px minmax(0, 1fr) 470px; }
+}
+/* a narrow window keeps the old order: setlist, rail, then slides */
+@media (max-width: 940px) {
+  body.present-page .control-grid > div:nth-child(2) { order: 3; }
+}
+
+/* --- the preview / live rail ---------------------------------------------- */
+.now-card .now-title { font-size: 14.5px; font-weight: 700; }
+.now-card .now-index { font-size: 11.5px; }
+.now-card .now-info .row { flex-wrap: wrap; }
+.mon-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.mon-frame { margin-top: 0; border-radius: 5px; border-color: #000; }
+/* Prev · Next · Go Live share ONE row (Discard joins in when it shows) */
+.now-card .transport { flex-wrap: nowrap; }
+.now-card .transport .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px 6px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.now-card .transport #btn-prev { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
+.now-card .transport .btn.golive,
+.now-card .transport .btn.discard { flex: 1 1 0; }
+
+/* --- service setlist rows --------------------------------------------------- */
+.sl-list { gap: 5px; }
+.sl-item {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px 4px 9px;
+  gap: 7px;
+}
+.sl-item:hover { border-color: rgba(255, 255, 255, 0.16); }
+.sl-item .sl-name { font-size: 13px; font-weight: 600; }
+
+/* --- group header bars over wide thumbnails --------------------------------- */
+.sl-groups { gap: 12px; }
+.sl-group {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  overflow: hidden;
+}
+.sl-group.active { border-color: rgba(255, 209, 101, 0.6); box-shadow: none; }
+.slg-head {
+  gap: 9px;
+  padding: 7px 10px;
+  background: #2d2d2f;
+  border-bottom: 1px solid #000;
+}
+.sl-group.active .slg-head {
+  background: rgba(255, 209, 101, 0.1);
+  border-bottom-color: rgba(255, 209, 101, 0.3);
+}
+.sl-kind { border-radius: 4px; padding: 2px 6px; }
+
+/* --- slide chips: a thumbnail with the label as a bottom strip -------------- */
+.slg-chips { padding: 10px; gap: 10px; }
+.slg-chips .slide-chip {
+  padding: 0;
+  min-height: 0;
+  background: #1e1e1e;
+  border-radius: 6px;
+}
+.slide-chip .chip-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.74);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.slide-chip .chip-head b {
+  color: #e6e6e6;
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  padding-right: 20px;
+}
+.chip-num {
+  min-width: 17px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #d0d0d0;
+  font-size: 9.5px;
+}
+.slg-chips .slide-chip > .mini { margin-top: 0 !important; }
+.slide-chip .chip-del { top: 3px; right: 6px; }
+.slide-chip:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.slg-chips .slide-chip.current {
+  background: #2c2c2c;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: none;
+}
+.slide-chip.staged { outline: 2px dashed var(--accent); outline-offset: -2px; }
+
+/* --- flat odds and ends ------------------------------------------------------ */
+.cd-readout { background: #1e1e1e; border-radius: 6px; }
+
+/* ==========================================================================
+   v15 - light workload: the SLIDES column draws only the selected group's
+   slides, so the card reads as one long strip. Give that strip its own
+   always-visible, amber-on-dark scrollbar (webkit needs the rules written
+   out; Firefox reads the scrollbar-* properties above).
+   ========================================================================== */
+.sl-groups {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 209, 101, 0.55) rgba(255, 255, 255, 0.07);
+}
+.sl-groups::-webkit-scrollbar { width: 12px; }
+.sl-groups::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+.sl-groups::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 101, 0.5);
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+.sl-groups::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 209, 101, 0.85);
+  background-clip: padding-box;
+}
+
+/* --- Background strip head (shared label row) ---------------------------- */
+.rail-slides-head { display: flex; align-items: center; margin-bottom: 6px; }
+.rail-slides-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rail-slides .slg-head { padding: 6px 7px; gap: 6px; }
+.rail-slides .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 10px 0; }
+/* Both lists own their height, so they scroll whatever the layout above does. */
+.rail-slides { max-height: clamp(160px, calc(var(--ui-vh) * 0.42), 460px); }
+#slides-view { max-height: calc(var(--ui-vh) * 0.72); }
+@media (min-width: 941px) {
+  #slides-view { max-height: calc(var(--ui-vh) - 150px); }
+}
+
+/* --- visible scroll bars on the slide list (and the service list) --------- */
+.rail-slides,
+body.present-page .slides-card .sl-groups {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #6b7690 #1a1d26;
+}
+.rail-slides::-webkit-scrollbar,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar { width: 12px; background: #1a1d26; }
+.rail-slides::-webkit-scrollbar-track,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-track { background: #1a1d26; border-radius: 8px; }
+.rail-slides::-webkit-scrollbar-thumb,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb {
+  background: #6b7690;
+  border: 2px solid #1a1d26;
+  border-radius: 8px;
+  min-height: 36px;
+}
+.rail-slides::-webkit-scrollbar-thumb:hover,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.rail-slides,
+#slides-view {
+  overflow-y: scroll !important;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.rail-slides { flex: none; }
+
+
+/* --- narrower left column (Service Setlist, Settings, Countdown) ---------- */
+/* The right rail holds the Preview and Audience tiles, so it is wide enough
+   for a monitor you can actually read; the Slides column takes what is left. */
+@media (min-width: 941px) {
+  body.present-page .control-grid { grid-template-columns: 270px minmax(0, 1fr) 400px; }
+}
+@media (min-width: 1360px) {
+  body.present-page .control-grid { grid-template-columns: 320px minmax(0, 1fr) 470px; }
+}
+
+/* --- the Slides grid fills the leftover height of the centre column, and
+   the column itself never overflows -------------------------------------- */
+@media (min-width: 941px) {
+  body.present-page .control-grid > div:nth-child(2) { overflow: hidden; }
+  body.present-page .slides-card { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  body.present-page .slides-card #slides-view {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: scroll !important;
+  }
+}
+
+/* --- scroll bars styled like the reference: dark track, slim blue-grey
+   thumb, small arrow buttons at both ends (Slides grid + Service list) ----- */
+.rail-slides,
+#slides-view,
+body.present-page .slides-card .sl-groups {
+  scrollbar-width: auto;   /* standard props must stay "auto" or Chromium  */
+  scrollbar-color: auto;   /* ignores the ::-webkit-scrollbar rules below   */
+}
+.rail-slides::-webkit-scrollbar,
+#slides-view::-webkit-scrollbar,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar {
+  width: 14px;
+  background: #1a1d26;
+}
+.rail-slides::-webkit-scrollbar-track,
+#slides-view::-webkit-scrollbar-track,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-track {
+  background: #1a1d26;
+  border-radius: 0;
+}
+.rail-slides::-webkit-scrollbar-thumb,
+#slides-view::-webkit-scrollbar-thumb,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb {
+  background: #343b4d;
+  border: 3px solid #1a1d26;
+  border-radius: 8px;
+  min-height: 36px;
+}
+.rail-slides::-webkit-scrollbar-thumb:hover,
+#slides-view::-webkit-scrollbar-thumb:hover,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb:hover {
+  background: #4a5470;
+}
+.rail-slides::-webkit-scrollbar-button:single-button,
+#slides-view::-webkit-scrollbar-button:single-button,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 14px;
+  background-color: #1a1d26;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 8px 8px;
+}
+.rail-slides::-webkit-scrollbar-button:single-button:vertical:decrement,
+#slides-view::-webkit-scrollbar-button:single-button:vertical:decrement,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 2 7 6H1z' fill='%23596177'/%3E%3C/svg%3E");
+}
+.rail-slides::-webkit-scrollbar-button:single-button:vertical:increment,
+#slides-view::-webkit-scrollbar-button:single-button:vertical:increment,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6 1 2h6z' fill='%23596177'/%3E%3C/svg%3E");
+}
+.rail-slides::-webkit-scrollbar-button:single-button:hover,
+#slides-view::-webkit-scrollbar-button:single-button:hover,
+body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button:hover {
+  background-color: #262c3a;
+}
+
+@media (min-width: 941px) {
+  body.present-page .control-grid > div:nth-child(2) { min-height: 0; }
+  body.present-page .slides-card { flex: 1 1 0; min-height: 0; }
+}
+
+/* --- scroll fix: the list was a grid whose row got squeezed to the visible
+   height, so the content never overflowed and no scroll thumb appeared.
+   Plain block flow lets the content run long and the list scroll. ---------- */
+#slides-view,
+body.present-page .slides-card .sl-groups {
+  display: block;
+}
+#slides-view > .sl-group {
+  overflow: visible;
+  height: auto;
+  min-height: auto;
+}
+
+
+.bg-thumb .bg-fallback { background: #10131a; }
+.bg-play {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2.5 1.5 6.5 4 2.5 6.5z' fill='%23ffd165'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
+  pointer-events: none;
+}
+
+/* --- Background strip: one slim row of thumbnails tucked under the Slides
+   grid — a small slice of the centre column, never a panel of its own.
+   Same dark track / slim thumb / arrow buttons as the vertical lists. ------ */
+.bg-strip-card { flex: none; margin: 8px 0; padding: 5px 8px 8px; } /* the drawer sits BELOW the Slides grid: gap on both sides */
+.bg-strip-card .rail-slides-head {
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+.bg-strip-card .rail-slides-title { font-size: 10px; }
+.bg-strip-card .hint {
+  margin: 0;
+  font-size: 11px;
+  /* keep the header one line: a wrapping hint would add ~17px of height at
+     narrow widths and make the panel jump between states */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  padding: 2px 2px 4px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: auto;   /* must stay "auto" or Chromium ignores the rules below */
+  scrollbar-color: auto;
+}
+.bg-item {
+  flex: none;
+  width: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bg-thumb {
+  position: relative;
+  display: block;
+  width: 140px;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+.bg-thumb img,
+.bg-thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.bg-thumb.none,
+.bg-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+/* the "None" tile IS a thumb, not a layer inside one: keep its own 16:9 box
+   (height:100% would stretch it over the name below and clip the label) */
+.bg-thumb.none { height: auto; }
+.bg-tag {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.bg-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-item:hover .bg-thumb { border-color: #4a5470; }
+.bg-item.active .bg-thumb { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.bg-item.active .bg-name { color: var(--accent); }
+
+.bg-strip::-webkit-scrollbar { height: 14px; background: #1a1d26; }
+.bg-strip::-webkit-scrollbar-track { background: #1a1d26; border-radius: 0; }
+.bg-strip::-webkit-scrollbar-thumb {
+  background: #343b4d;
+  border: 3px solid #1a1d26;
+  border-radius: 8px;
+  min-width: 36px;
+}
+.bg-strip::-webkit-scrollbar-thumb:hover { background: #4a5470; }
+.bg-strip::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 14px;
+  background-color: #1a1d26;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 8px 8px;
+}
+.bg-strip::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 4 6 1v6z' fill='%23596177'/%3E%3C/svg%3E");
+}
+.bg-strip::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M6 4 2 1v6z' fill='%23596177'/%3E%3C/svg%3E");
+}
+.bg-strip::-webkit-scrollbar-button:single-button:hover { background-color: #262c3a; }
+
+/* --- Slides fill the height left under the page header and above the
+   Background strip (desktop layout). -------------------------------------- */
+@media (min-width: 941px) {
+  body.present-page .slides-card { flex: 3 1 0; min-height: 0; }
+}
+
+/* --- Slides view size — Large / Medium / Small icons (the button beside the
+   "Slides" title). The cards are 16:9 portraits, so the grid's minimum column
+   width is what makes them bigger or smaller: "medium" is the plain rule set
+   above, large and small only widen / narrow it. The words inside re-scale
+   themselves from the card's width (applySlidesView in present.js). ----- */
+#slides-view[data-view="large"] .slg-chips {
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+}
+#slides-view[data-view="small"] .slg-chips {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+#slides-view[data-view="small"] .slide-chip .chip-head { padding: 3px 6px; }
+#slides-view[data-view="small"] .slide-chip .chip-head b { font-size: 9.5px; }
+#slides-view[data-view="small"] .chip-num { min-width: 14px; font-size: 9.5px; }
+
+
+/* ==========================================================================
+   Light theme — Settings ▸ Appearance ▸ Light (html[data-theme="light"]).
+   One attribute re-paints the whole control screen: the palette flips, and
+   every surface that carried a hardcoded dark colour is re-stated here.
+   Rules that only re-use var() need no entry. Kept deliberately last so it
+   wins the cascade over all the dark layers above.
+   The projector (/present?output=1) never carries the attribute, and the
+   media wells (.thumb, .sp-box, .mon-frame, .bg-thumb, the slide minis)
+   stay black in either theme — they show pictures, not chrome.
+   ========================================================================== */
+
+html[data-theme="light"] {
+  --bg: #eef1f6;
+  --panel: #ffffff;
+  --panel-2: #f6f8fc;
+  --line: #d7dde8;
+  --text: #171b22;
+  --muted: #5b6476;
+  /* the gold as INK: readable on white. The bright #ffd165 stays the fill
+     of every primary button, badge and gradient (see the restatements). */
+  --accent: #8a5f00;
+  --accent-strong: #7a5400;
+  --gold-soft: rgba(138, 95, 0, 0.12);
+  --gold-line: rgba(138, 95, 0, 0.38);
+  --edge: rgba(20, 26, 40, 0.14);
+  --shadow: 0 14px 34px rgba(24, 30, 46, 0.16);
+  --shadow-soft: 0 4px 14px rgba(24, 30, 46, 0.08);
+  --ring: 0 0 0 3px rgba(138, 95, 0, 0.25);
+  color-scheme: light;
+}
+
+/* --- ambient wash: the dark glows become soft daylight --------------------- */
+html[data-theme="light"] body:not(.output)::before {
+  background:
+    radial-gradient(900px 520px at 8% -12%, rgba(255, 209, 101, 0.24), transparent 62%),
+    radial-gradient(800px 480px at 100% 0%, rgba(96, 128, 210, 0.14), transparent 60%),
+    radial-gradient(700px 700px at 50% 120%, rgba(255, 209, 101, 0.14), transparent 65%);
+}
+
+/* --- chrome: bar, tabs, panels -------------------------------------------- */
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(138, 95, 0, 0.26);
+  box-shadow: 0 1px 0 rgba(20, 26, 40, 0.07), 0 10px 30px rgba(20, 26, 40, 0.07);
+}
+html[data-theme="light"] .tabs { border-bottom-color: var(--line); }
+html[data-theme="light"] .logo {
+  background: linear-gradient(135deg, #ffd165, #d98f0a);
+}
+html[data-theme="light"] .empty {
+  border-color: rgba(20, 26, 40, 0.2);
+  background: rgba(20, 26, 40, 0.03);
+}
+html[data-theme="light"] .badge { background: rgba(20, 26, 40, 0.05); }
+html[data-theme="light"] .toast {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: var(--line);
+}
+html[data-theme="light"] .modal-backdrop { background: rgba(24, 30, 46, 0.42); }
+html[data-theme="light"] a:hover { color: var(--accent); }
+
+/* --- buttons: the primary gold is a FILL here, so it stays bright -------- */
+html[data-theme="light"] .btn {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-theme="light"] .btn:hover:not(:disabled) {
+  background: #f1f4f9;
+  border-color: #c2cad9;
+}
+html[data-theme="light"] .btn.ghost { background: transparent; border-color: transparent; }
+html[data-theme="light"] .btn.ghost:hover:not(:disabled) {
+  background: rgba(20, 26, 40, 0.06);
+  color: var(--text);
+}
+html[data-theme="light"] .btn.primary,
+html[data-theme="light"] .top-right .btn.primary {
+  background: linear-gradient(180deg, #ffd978, #ffc94f);
+  border-color: #e2a800;
+  color: #241c00;
+}
+html[data-theme="light"] .btn.primary:hover:not(:disabled),
+html[data-theme="light"] .top-right .btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe7a6, #ffd978);
+}
+html[data-theme="light"] #btn-golive:not(:disabled) {
+  background: linear-gradient(180deg, #ffd978, #ffc94f);
+  border-color: #e2a800;
+  color: #241c00;
+}
+/* --- form wells ----------------------------------------------------------- */
+html[data-theme="light"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background: #ffffff;
+  border-color: var(--line);
+}
+html[data-theme="light"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):hover,
+html[data-theme="light"] select:hover,
+html[data-theme="light"] textarea:hover { border-color: #b7c0d0; }
+html[data-theme="light"]
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus {
+  background: #ffffff;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+html[data-theme="light"] .cd-readout { background: rgba(20, 26, 40, 0.06); }
+
+/* --- setlist rows and group headers --------------------------------------- */
+html[data-theme="light"] .sl-item:hover { border-color: var(--gold-line); }
+html[data-theme="light"] .slg-head {
+  background: #f2f4f9;
+  border-bottom-color: var(--line);
+}
+html[data-theme="light"] .slg-chips .slide-chip { background: var(--panel-2); }
+html[data-theme="light"] .slg-chips .slide-chip.current { background: #ffffff; }
+html[data-theme="light"] .slide-chip:hover { border-color: #b7c0d0; }
+
+/* --- the right-click menu (its own injected sheet uses rgba white) -------- */
+html[data-theme="light"] .slide-menu button:hover:not(:disabled) {
+  background: rgba(20, 26, 40, 0.08);
+}
+
+/* --- gold used as a label OVER black (thumbnails, monitors) stays bright -- */
+html[data-theme="light"] .bg-tag,
+html[data-theme="light"] .now-preview.staging .mon-title { color: #ffd165; }
+
+/* --- scrollbars: dark track / slate thumb become light grey --------------- */
+html[data-theme="light"] * { scrollbar-color: #b6bdcb transparent; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #b6bdcb; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(138, 95, 0, 0.55);
+}
+html[data-theme="light"] .rail-slides,
+html[data-theme="light"] body.present-page .slides-card .sl-groups {
+  scrollbar-color: #b6bdcb #e7eaf1;
+}
+html[data-theme="light"] .rail-slides::-webkit-scrollbar,
+html[data-theme="light"] #slides-view::-webkit-scrollbar,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar { background: #e7eaf1; }
+html[data-theme="light"] .rail-slides::-webkit-scrollbar-track,
+html[data-theme="light"] #slides-view::-webkit-scrollbar-track,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar-track,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar-track { background: #e7eaf1; }
+html[data-theme="light"] .rail-slides::-webkit-scrollbar-thumb,
+html[data-theme="light"] #slides-view::-webkit-scrollbar-thumb,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar-thumb {
+  background: #b6bdcb;
+  border-color: #e7eaf1;
+}
+html[data-theme="light"] .rail-slides::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] #slides-view::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar-thumb:hover { background: #99a2b3; }
+html[data-theme="light"] .rail-slides::-webkit-scrollbar-button:single-button,
+html[data-theme="light"] #slides-view::-webkit-scrollbar-button:single-button,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar-button:single-button {
+  background-color: #e7eaf1;
+}
+html[data-theme="light"] .rail-slides::-webkit-scrollbar-button:single-button:hover,
+html[data-theme="light"] #slides-view::-webkit-scrollbar-button:single-button:hover,
+html[data-theme="light"] body.present-page .slides-card .sl-groups::-webkit-scrollbar-button:single-button:hover,
+html[data-theme="light"] .bg-strip::-webkit-scrollbar-button:single-button:hover {
+  background-color: #d5dae4;
+}
+
+
+/* ==========================================================================
+   Interaction polish — the same clear keyboard focus on every clickable
+   surface, and a gentler switch when the theme changes. Control screens
+   only (the projector output never animates or repaints with the theme).
+   ========================================================================== */
+
+/* An outline, not a box-shadow: cards already use shadows for "current" and
+   "staged", and a focus ring must not hide those states. */
+body:not(.output) .tab:focus-visible,
+body:not(.output) .list-card:focus-visible,
+body:not(.output) .sl-item:focus-visible,
+body:not(.output) .slide-chip:focus-visible,
+body:not(.output) .ac-item:focus-visible,
+body:not(.output) .chips button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The colour wells sit beside a checkbox — make the paired row read as one
+   control, and keep it from wrapping raggedly in the narrower settings card. */
+.set-grid .field > .row,
+.card > .row > .field.grow { min-width: 0; }
+.field input[type="color"] { flex: 0 0 auto; }
+
+/* Theme changes repaint in place instead of snapping. Only paint properties
+   are transitioned — no layout or scroll work, so the control screen stays
+   as light on the PC as before. */
+body:not(.output),
+body:not(.output) .card,
+body:not(.output) .topbar {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.22s;
+  transition-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.output),
+  body:not(.output) .card,
+  body:not(.output) .topbar { transition-duration: 0s; }
+}
+
+
+/* ==========================================================================
+   v16 — Present workspace: a focused three-pane console. Compact source bar,
+   a quiet service rail, readable slide cards and a calm live/preview rail.
+   Everything is scoped to body.present-page, so the projector, the Library
+   and the light theme keep their own rules. No DOM ids/classes were renamed.
+   ========================================================================== */
+
+body.present-page {
+  --p-live: #3ddc97;
+  --p-live-ink: #06281c;
+  --p-live-soft: rgba(61, 220, 151, 0.14);
+}
+
+/* --- shell --------------------------------------------------------------- */
+body.present-page .topbar {
+  height: 54px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+body.present-page .brand { font-size: 15px; font-weight: 800; letter-spacing: 0.03em; }
+body.present-page .topbar .logo {
+  width: 30px; height: 30px; border-radius: 8px; font-size: 14px;
+  background: linear-gradient(135deg, #ffdf95, #e9a500);
+  color: #241c00;
+}
+body.present-page .nav { gap: 4px; margin-left: 10px; }
+body.present-page .nav-link {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid transparent;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.01em; text-transform: none;
+}
+body.present-page .nav-link.active {
+  background: var(--panel-2); border-color: var(--line);
+  box-shadow: none;
+}
+body.present-page .wrap.wide.full { max-width: none; padding: 14px 16px 20px; }
+body.present-page .control-grid { gap: 14px; }
+
+/* --- cards and section labels -------------------------------------------- */
+body.present-page .card {
+  padding: 14px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft, none);
+}
+body.present-page .card h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+body.present-page .hint:empty,
+body.present-page .modal .hint { display: none; }
+
+/* --- compact source bar -------------------------------------------------- */
+.src-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.src-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+.src-btn i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  min-width: 14px;
+  text-align: center;
+  color: var(--accent);
+  font-size: 14px;
+}
+.src-btn i svg { width: 1em; height: 1em; display: block; }
+.src-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--panel);
+  transform: translateY(-1px);
+}
+.src-btn:active { transform: translateY(0); }
+
+/* --- service list rail --------------------------------------------------- */
+body.present-page #service-card .sl-list { gap: 6px; }
+body.present-page .sl-item {
+  padding: 8px 9px;
+  border-radius: 9px;
+}
+body.present-page .sl-item .sl-num {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  font-variant-numeric: tabular-nums;
+}
+body.present-page .sl-item.live {
+  border-color: var(--p-live);
+  box-shadow: inset 3px 0 0 var(--p-live);
+}
+body.present-page .sl-item.live .sl-num {
+  background: var(--p-live);
+  color: var(--p-live-ink);
+}
+body.present-page .sl-item .sl-acts .btn { border-radius: 6px; }
+
+/* --- slide grid ---------------------------------------------------------- */
+body.present-page .slides-head { margin-bottom: 12px; }
+body.present-page .slides-head h2 { font-size: 13px; }
+body.present-page .slides-card .sl-groups { gap: 12px; padding: 12px; }
+body.present-page .slides-card .slide-chip {
+  border-radius: 10px;
+  border-color: var(--line);
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+body.present-page .slides-card .slide-chip:hover {
+  border-color: var(--gold-line, var(--accent));
+  transform: translateY(-2px);
+}
+body.present-page .slides-card .slide-chip.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(0, 0, 0, 0.28);
+  transform: none;
+}
+body.present-page .slide-chip .chip-num {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--accent);
+  font-weight: 800;
+}
+body.present-page .slide-chip .chip-head {
+  background: rgba(0, 0, 0, 0.86);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+body.present-page .slide-chip .chip-head b { color: #f2f4f8; letter-spacing: 0.06em; }
+body.present-page .slide-chip .mini { border-radius: 7px; }
+
+/* --- live / preview rail -------------------------------------------------- */
+body.present-page .now-card { border-radius: 14px; }
+body.present-page .now-title { font-size: 16px; letter-spacing: -0.01em; }
+body.present-page .mon-title {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+}
+body.present-page .mon-title.live { color: var(--p-live); }
+body.present-page .live-dot { background: var(--p-live); box-shadow: 0 0 10px var(--p-live); }
+body.present-page .now-preview .mon-frame {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+body.present-page .now-preview.staging .mon-frame {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+body.present-page .transport { gap: 6px; }
+body.present-page .transport .btn {
+  border-radius: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+body.present-page #btn-next,
+body.present-page #btn-golive {
+  background: var(--p-live);
+  border-color: var(--p-live);
+  color: var(--p-live-ink);
+}
+body.present-page #btn-next:hover:not(:disabled),
+body.present-page #btn-golive:hover:not(:disabled) {
+  background: #5ce8ab;
+  border-color: #5ce8ab;
+}
+body.present-page #btn-golive:disabled { opacity: 0.4; }
+
+/* --- dialogs: labels only, no explanatory paragraphs --------------------- */
+body.present-page .modal h2,
+body.present-page .modal .modal-title {
+  font-size: 13px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--muted);
+}
+body.present-page .modal label.field > span {
+  font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+
+/* ==========================================================================
+   v17 — Scripture reader, media thumbnails and countdown preview. Same visual
+   language as the Present console: compact rows, clear current states and a
+   single live-green accent. Colours that belong to projected content are not
+   touched here.
+   ========================================================================== */
+
+:root {
+  --p-live: #3ddc97;
+  --p-live-ink: #06281c;
+  --p-live-soft: rgba(61, 220, 151, 0.14);
+}
+
+/* --- Scripture reading view ---------------------------------------------- */
+.scripture-reader {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.reader-bar b { font-size: 15px; }
+.reader-body {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  max-height: 520px;
+}
+.verse-rail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  align-content: start;
+  padding: 10px;
+  border-right: 1px solid var(--line);
+  background: var(--panel-2);
+  overflow: auto;
+}
+.vnum-chip {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.vnum-chip:hover { border-color: var(--p-live); color: var(--text); }
+.vnum-chip.active { background: var(--p-live); border-color: var(--p-live); color: var(--p-live-ink); }
+.verse-list { overflow: auto; padding: 6px 10px; }
+.verse-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.55;
+  transition: background 0.14s ease;
+}
+.verse-row .vnum {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+.verse-row.active { background: var(--p-live-soft); box-shadow: inset 3px 0 0 var(--p-live); }
+.verse-row.active .vnum { background: var(--p-live); color: var(--p-live-ink); }
+.reader-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.reader-foot .primary {
+  background: var(--p-live);
+  border-color: var(--p-live);
+  color: var(--p-live-ink);
+}
+@media (max-width: 700px) {
+  .reader-body { grid-template-columns: 1fr; }
+  .verse-rail {
+    grid-template-columns: repeat(6, 1fr);
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* --- media library: thumbnails, not rows ---------------------------------- */
+#bg-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+}
+#bg-list .list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-width: 0;
+}
+#bg-list .list-card > .thumb,
+#bg-list .list-card > video.thumb { width: 100%; height: 94px; }
+#bg-list .list-card .grow { min-width: 0; }
+#bg-list .list-card h3 {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#bg-list .list-card .card-ctrl { flex-wrap: wrap; }
+
+/* --- countdown preview ---------------------------------------------------- */
+#countdown-card .cd-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4a2c00, #a2481e, #6a1140);
+  color: #fff;
+}
+#countdown-card .cd-preview span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+#countdown-card .cd-readout {
+  font-size: 46px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.6);
+}
+#countdown-card .cd-presets .btn { border-radius: 7px; }
+#countdown-card .cd-presets .btn:hover {
+  background: var(--p-live);
+  border-color: var(--p-live);
+  color: var(--p-live-ink);
+}

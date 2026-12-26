@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TPH MEDIA - per-user Windows MSI (WiX 3).
+
+     Built by build_msi.bat, which harvests dist\TPH MEDIA\ with heat and then
+     runs candle + light. Same application identity, version and install
+     location as the Inno Setup .exe installer:
+       {localappdata}\Programs\TPH MEDIA
+     The user library always stays in %APPDATA%\TPH MEDIA, so an MSI upgrade
+     or uninstall never touches it.
+
+     Required tooling (not vendored): WiX Toolset 3.x (candle/heat/light). -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="TPH MEDIA"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="TPH MEDIA"
+           UpgradeCode="{B6E4A7C2-3D5F-4A1B-9C8E-7F2D4A6B1C90}">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perUser"
+             Platform="x64"
+             Description="TPH MEDIA presentation app"
+             Comments="Worship lyrics, Scripture and media presentation." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of TPH MEDIA is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Add/Remove Programs: the app's own icon, no repair/modify noise. -->
+    <Icon Id="AppIcon" SourceFile="$(var.SourceDir)\TPH MEDIA.exe" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="TPH MEDIA" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppMenuFolder" Name="TPH MEDIA" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="AppMenuFolder">
+      <Component Id="AppShortcut" Guid="{5A1C2E84-9F3B-4D7A-8E6C-1B0D9A4F2C73}">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="TPH MEDIA"
+                  Description="TPH MEDIA presentation app"
+                  Target="[INSTALLFOLDER]TPH MEDIA.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\TPH MEDIA" Name="startmenu"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="TPH MEDIA" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="AppShortcut" />
+    </Feature>
+  </Product>
+</Wix>

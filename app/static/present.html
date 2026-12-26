@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPH MEDIA — Presentation</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=191">
+  <link rel="stylesheet" href="/static/css/song-editor.css?v=18">
+  <link rel="stylesheet" href="/api/fonts/styles">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='34' height='32' rx='7' fill='%23f0b429'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='19' font-weight='800' text-anchor='middle' fill='%2314161c'%3ET%3C/text%3E%3C/svg%3E">
+  <style>
+    /* Always-on clock in the control area — Philippine time, 12-hour. */
+    .ph-clock {
+      display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      width: min(100%, 1040px); margin: 12px auto 0; padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.09); border-radius: 8px;
+      background: rgba(255,255,255,.03);
+    }
+    .ph-clock-date { font-size: 12px; color: #9aa3b5; }
+    .ph-clock-time {
+      margin-left: auto; font-size: 15px; font-weight: 700;
+      font-variant-numeric: tabular-nums; color: #f0b429;
+    }
+    /* the service stopwatch, right beside the clock */
+    .ph-clock-elapsed {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding-left: 12px; border-left: 1px solid rgba(255,255,255,.12);
+      color: #9aa3b5; font-variant-numeric: tabular-nums;
+    }
+    .ph-clock-elapsed > svg { color: #f0b429; }
+    .ph-clock-elapsed b { color: #e6e8ee; font-size: 15px; font-weight: 700; }
+    .ph-reset {
+      display: inline-grid; place-items: center;
+      width: 22px; height: 22px; padding: 0;
+      border: 0; border-radius: 5px;
+      background: transparent; color: #9aa3b5; cursor: pointer;
+    }
+    .ph-reset:hover { background: rgba(255,255,255,.08); color: #e6e8ee; }
+  </style>
+</head>
+<body class="present-page" data-nav="presentation">
+  <!-- Opening splash: the logo gif plays once per app launch, on the page
+       the app actually opens. The projector and stage windows never show it,
+       and the inline guard removes it on every later visit in the session;
+       app.js fades it out once the page is ready. -->
+  <div id="splash" role="status" aria-label="Opening TPH MEDIA">
+    <div class="splash-logo"><img src="/static/img/splash.gif" alt=""></div>
+    <div class="splash-name">TPH <b>MEDIA</b></div>
+    <div class="splash-tagline">Lyrics · Scripture · Live presentation</div>
+    <div class="splash-loader" aria-hidden="true"><i></i></div>
+    <div class="splash-status" id="splash-status">Starting…</div>
+    <div class="splash-error" id="splash-error" hidden>
+      <p id="splash-error-text"></p>
+      <button type="button" class="btn small" id="splash-retry">Retry</button>
+    </div>
+  </div>
+  <script>
+    try {
+      if (/[?&](output|stage)=/.test(location.search) || sessionStorage.getItem("tph-splash")) {
+        document.getElementById("splash").remove();
+      } else {
+        sessionStorage.setItem("tph-splash", "1");
+      }
+    } catch (err) {
+      document.getElementById("splash").remove();
+    }
+  </script>
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <a class="brand" href="/"><span class="logo">TPH</span> MEDIA <span id="app-version" class="muted ver"></span></a>
+
+      <div class="svc-bar">
+        <div class="svc-combo" id="svc-combo">
+          <button type="button" class="svc-select svc-combo-btn" id="svc-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Current service">
+            <span class="svc-combo-label" id="svc-select-label">— New service —</span>
+            <span class="svc-combo-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <div class="svc-combo-list" id="svc-combo-list" role="listbox" hidden></div>
+          <select id="svc-select" class="svc-select-native" aria-label="Current service" tabindex="-1" hidden></select>
+        </div>
+        <button type="button" class="icon-btn" id="svc-new" title="New service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-rename" title="Rename service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        <button type="button" class="icon-btn" id="svc-dup" title="Duplicate service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button type="button" class="icon-btn danger" id="svc-del" title="Delete service"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+        <a href="/settings" class="btn small" id="btn-settings" data-settings-open title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></a>
+      </div>
+
+      <div class="top-right">
+        <button id="open-output" class="btn primary small" title="Open the projector window (Ctrl+P)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg><span>Present Screen</span></button>
+        <button id="btn-golive" class="btn small" title="Nothing staged yet — preview a slide first" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg><span>Go Live</span></button>
+        <button id="hide-output" class="btn small" title="Hide the projector window (it keeps running)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/><path d="M3 3l18 18"/></svg><span>Hide Screen</span></button>
+        <span id="online" class="dot" title="checking…"></span>
+      </div>
+    </div>
+
+    <nav class="nav topbar-nav" data-app-nav aria-label="Workspace"></nav>
+
+    <!-- the source bar (Presentation only): every press adds an item to
+         the service setlist. Scripture and the timer are their own tabs. -->
+    <div class="src-toolbar" role="group" aria-label="Add to the service">
+      <button type="button" class="src-btn" data-source="lyric"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><span>Add Song</span></button>
+      <button type="button" class="src-btn" data-source="pptx"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h10M7 12h6"/></svg></i><span>PowerPoint</span></button>
+      <button type="button" class="src-btn" data-source="blank"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></i><span>Blank</span></button>
+      <button type="button" class="src-btn" data-source="video"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg></i><span>Video</span></button>
+      <button type="button" class="src-btn" data-source="image"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></i><span>Image</span></button>
+    </div>
+  </header>
+
+  <main class="wrap wide full">
+    <div class="control-grid">
+      <!-- drag the vertical lines between the columns to resize them
+           (double-click a line for its default width) -->
+      <div class="col-split" id="col-split-setlist" role="separator" aria-orientation="vertical"
+           tabindex="0" aria-valuemin="180" aria-label="Resize the Service List column"
+           title="Drag to resize the Service List (double-click for the default)"></div>
+      <div class="col-split" id="col-split-rail" role="separator" aria-orientation="vertical"
+           tabindex="0" aria-valuemin="300" aria-label="Resize the preview column"
+           title="Drag to resize the preview (double-click for the default)"></div>
+      <!-- ============ left: service list rail + settings ============ -->
+      <div id="col-setlist">
+        <div class="card service-rail" id="service-card">
+          <div class="sl-rail-head">
+            <span class="sl-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><rect x="2" y="3" width="9" height="6" rx="1.5"/></svg>
+            </span>
+            <h2 class="sl-rail-title">Service List</h2>
+            <span class="sl-rail-count" id="sl-count" data-zero="1" title="Items in this service">0</span>
+            <button type="button" class="sl-rail-toggle" id="sl-collapse"
+                    aria-expanded="true" aria-controls="sl-rail-body"
+                    title="Collapse the Service List rail">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+          </div>
+          <div class="sl-rail-body" id="sl-rail-body">
+            <div id="sl-list" class="sl-list"></div>
+            <div class="sl-rail-foot">
+              <select id="sl-type" hidden>
+                <option value="lyric">Song</option>
+                <option value="scripture">Scripture</option>
+                <option value="pptx">PowerPoint presentation</option>
+                <option value="custom">New Presentation</option>
+                <option value="video">Video</option>
+                <option value="file">Announcement video (file)</option>
+                <option value="image">Still image (file)</option>
+                <option value="countdown">Countdown</option>
+              </select>
+              <button class="btn primary" id="sl-add-btn" hidden>+ Add</button>
+              <p class="hint" id="sl-hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- The countdown studio markup moved to /static/js/countdown-template.js,
+             shared with the Countdown page. -->
+      </div>
+
+      <!-- ============ centre: the slides + a slim background strip ======== -->
+      <div id="col-center">
+        <div class="card slides-card">
+          <div class="slides-head">
+            <h2>Slides</h2>
+          </div>
+          <!-- Slides toolbar: how many cards per row, the three layouts, and
+               the Lyrics Flow / reorder-mode buttons (see present.js). -->
+          <div class="slides-toolbar" id="slides-toolbar">
+            <label class="slides-per-row" title="Slides per row">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>
+              <input id="slides-per-row" class="slider" type="range" min="1" max="6" step="1" value="3" aria-label="Slides per row">
+              <span id="slides-per-row-val">3</span>
+            </label>
+            <div class="slides-views" id="slides-views" role="group" aria-label="Slides layout">
+              <button type="button" data-layout="grid" title="Grid view" aria-label="Grid view">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-layout="group" title="Group view" aria-label="Group view">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="8" y="13.5" width="8" height="7.5" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-layout="list" title="List view" aria-label="List view">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+            <div class="slides-tools">
+              <button type="button" id="slides-flow-btn" class="slides-tool" title="Lyrics Flow" aria-label="Lyrics Flow" aria-controls="lyrics-flow" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              </button>
+              <button type="button" id="slides-lock-btn" class="slides-tool" title="Enable reorder mode" aria-label="Enable reorder mode" aria-pressed="false">
+                <svg class="ico-lock" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <svg class="ico-unlock" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="slides-reorder-bar" id="slides-reorder-bar" hidden>
+            Reorder mode ON
+          </div>
+          <div class="slides-stage">
+            <div id="slides-view" class="sl-groups" data-layout="grid">
+              <div class="empty" style="text-align:center">Nothing loaded yet.</div>
+            </div>
+            <!-- Lyrics Flow: a drawer that slides in from the right edge of
+                 the app, over the whole screen, and edits the loaded song's
+                 words + lines per slide (see present.js). -->
+            <aside id="lyrics-flow" class="lyrics-flow" aria-label="Lyrics Flow" aria-hidden="true">
+            <header class="lf-head">
+              <span class="lf-title">Lyrics Flow</span>
+              <div class="lf-actions">
+                <button type="button" id="lf-undo" title="Undo" aria-label="Undo" disabled>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                </button>
+                <button type="button" id="lf-redo" title="Redo" aria-label="Redo" disabled>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                </button>
+                <button type="button" id="lf-close" title="Close" aria-label="Close">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </header>
+            <div class="lf-song" id="lf-song">Song</div>
+            <div class="lf-per">
+              <span>Lines per slide</span>
+              <div class="lf-per-btns" id="lf-per" role="group" aria-label="Lines per slide">
+                <button type="button" data-per="1">1</button>
+                <button type="button" data-per="2">2</button>
+                <button type="button" data-per="3">3</button>
+                <button type="button" data-per="4">4</button>
+                <button type="button" data-per="5">5</button>
+              </div>
+            </div>
+            <textarea id="lf-text" spellcheck="false" aria-label="Lyrics"></textarea>
+            <footer class="lf-hint">Edits apply live. A blank line starts a new slide; [Verse 1] names a part.</footer>
+          </aside>
+          </div>
+        </div>
+        <div class="card bg-strip-card bg-drawer" id="bg-card">
+          <div class="bg-drawer-bottom-grip" id="bg-drawer-bottom-grip" title="Click to show/hide the drawer — drag up/down to resize"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          <div class="bg-drawer-handle" id="bg-drawer-handle">
+            <span class="rail-slides-title">Background</span>
+            <span class="hint" id="bg-hint"></span>
+          </div>
+          <div class="bg-drawer-body" id="bg-drawer-body">
+            <select id="bg-select" hidden aria-hidden="true" tabindex="-1"></select>
+
+            <div class="bg-media-toolbar">
+              <button type="button" class="bg-tool-btn bg-tool-plain" id="bg-collapse-btn" title="Hide the drawer" aria-label="Hide the drawer" aria-expanded="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="bg-count active" id="bg-count-all" data-bg-filter="all" title="All backgrounds"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><b>0</b></button>
+              <button type="button" class="bg-count" id="bg-count-local" data-bg-filter="local" title="Uploaded media"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>0</b></button>
+              <button type="button" class="bg-count" id="bg-count-videos" data-bg-filter="videos" title="Moving backgrounds"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-3v10l-4-3z"/></svg><b>0</b></button>
+              <button type="button" class="bg-count" id="bg-count-images" data-bg-filter="images" title="Still images"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><b>0</b></button>
+              <button type="button" class="bg-count" id="bg-count-loops" data-bg-filter="loops" title="Looping backgrounds"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg><b>0</b></button>
+              <button type="button" class="bg-count" id="bg-count-colors" data-bg-filter="colors" title="Colors & gradients"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h2a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.5-3.3H19a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/><circle cx="17" cy="11" r="1"/></svg><b>0</b></button>
+              <button type="button" class="bg-tool-btn bg-upload" id="bg-upload-btn" title="Upload media" aria-label="Upload media">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+              </button>
+              <input type="file" id="bg-upload-file" accept="image/*,video/*" multiple hidden>
+              <button type="button" class="bg-tool-btn bg-tool-plain" id="bg-transparent-btn" title="Make every slide of this song transparent" aria-label="Make every slide of this song transparent" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3h6a3 3 0 0 1 3 3v6h-9V3Zm-9 9h9v9H6a3 3 0 0 1-3-3v-6Z" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <button type="button" class="bg-tool-btn bg-tool-plain" id="bg-sort-btn" title="Sort: Recently added" aria-label="Sort backgrounds">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </button>
+              <label class="bg-size" title="Thumbnail size">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+                <input id="bg-size-slider" class="slider" type="range" min="60" max="160" value="100" aria-label="Thumbnail size">
+              </label>
+              <label class="bg-search">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+                <input id="bg-search" type="search" placeholder="Search media..." aria-label="Search backgrounds">
+              </label>
+            </div>
+
+            <div id="bg-strip" class="bg-strip" role="listbox" aria-label="Background"></div>
+            <div id="bg-grid" class="bg-grid" role="listbox" aria-label="Background library"></div>
+
+            <div class="bg-colors" id="bg-colors" hidden>
+              <div class="bg-colors-grid" id="bg-color-grid">
+                <button type="button" class="bg-color-new" id="bg-new-color" title="Create a new plain color">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2.7S5.5 10 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10 12 2.7 12 2.7z"/></svg>
+                  <span>New color</span>
+                </button>
+                <button type="button" class="bg-color-new" id="bg-new-gradient" title="Create a new gradient">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+                  <span>New gradient</span>
+                </button>
+              </div>
+              <p class="hint" id="bg-color-hint">Save a color or gradient for the background.</p>
+            </div>
+
+            <div class="bg-library-footer" id="bg-footer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ right: the slide preview rail ======================= -->
+      <div id="col-rail">
+        <div class="now-card">
+          <div class="now-layout">
+            <div class="now-info">
+              <div class="row" style="gap:10px;align-items:center">
+                <div class="now-title" id="now-title">Nothing loaded</div>
+                <span class="badge amber" id="now-kind">idle</span>
+                <span class="now-index" id="now-index">Load a presentation to begin</span>
+              </div>
+              <div class="now-notes" id="now-notes" hidden></div>
+            </div>
+
+            <!-- live status over the big screen: End Live parks the
+                 projector back on the logo screen -->
+            <div class="rail-live-bar" id="rail-live-bar">
+              <span class="rail-live-state"><i></i>LIVE</span>
+              <button type="button" class="rail-end-live" id="rail-end-live">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                End Live
+              </button>
+            </div>
+
+            <!-- one big screen: the Audience tile mirrors the live output
+                 exactly (same slide, blank / clear included). -->
+            <div class="now-preview rail-preview" id="audience-card">
+              <div class="mon-title">Audience</div>
+              <div class="mon-frame" id="audience-frame">
+                <div class="mon-wait">Loading audience…</div>
+                <iframe class="mon-iframe" id="audience-iframe" tabindex="-1" title="Audience"></iframe>
+              </div>
+            </div>
+
+            <!-- The Preview monitor now lives off screen: it still tracks the
+                 staged / next slide so the staging state stays in step. -->
+            <div class="rail-offscreen" id="preview-card" aria-hidden="true">
+              <div id="preview-frame">
+                <iframe id="preview-iframe" tabindex="-1" title="Preview"></iframe>
+              </div>
+            </div>
+
+            <!-- the transport under the preview: previous · blank · CC · next -->
+            <div class="rail-transport" role="group" aria-label="Slide transport">
+              <button type="button" class="rail-tbtn" id="btn-prev" title="Previous (←)" aria-label="Previous">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
+              <button type="button" class="rail-tbtn" id="rail-blank" title="Logo Screen (Ctrl+Z)" aria-label="Logo Screen">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.7 3.4"/><path d="M6.5 7.6A14 14 0 0 0 2.5 12c1 2 4.5 6 9.5 6 1.6 0 3-.4 4.2-1"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>
+              </button>
+              <button type="button" class="rail-tbtn rail-cc" id="rail-cc" title="Toggle Lyrics/Scripture Visibility (Ctrl+X)" aria-label="Toggle Lyrics/Scripture Visibility">
+                <span aria-hidden="true">CC</span>
+              </button>
+              <button type="button" class="rail-tbtn" id="btn-next" title="Next (→)" aria-label="Next">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+
+            <section class="rail-upnext" aria-label="Up next">
+              <div class="rail-upnext-head">UP NEXT</div>
+              <div class="rail-upnext-body" id="up-next-body"><span class="hint">End of presentation</span></div>
+            </section>
+
+        <div class="card" id="video-card" hidden title="Sound plays on the projector window.">
+          <div class="vid-bar">
+            <button class="btn small primary" id="vid-play"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><span>Pause</span></button>
+            <button class="btn small" id="vid-stop"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.2"/></svg><span>Stop</span></button>
+            <button class="btn small" id="vid-restart"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg><span>Restart</span></button>
+            <button class="btn small" id="vid-mute"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 5.7a9 9 0 0 1 0 12.6"/></svg><span>Sound on</span></button>
+            <span id="vid-time" class="vid-time">0:00</span>
+            <input type="range" id="vid-seek" min="0" max="1000" value="0" class="grow slider">
+            <span id="vid-dur" class="vid-time dim">0:00</span>
+            <label class="vid-vol" title="Volume of the projector">Vol
+              <input type="range" id="vid-vol" min="0" max="100" value="100" class="slider" style="width:96px">
+            </label>
+          </div>
+          <div class="vid-loops">
+            <label class="check small" title="The video on screen starts again from 0:00 each time it finishes.">
+              <input type="checkbox" id="vid-loop"> Loop video
+            </label>
+            <label class="check small" title="When a queued video ends the next one starts; after the last it wraps back to the first. Needs Loop video off.">
+              <input type="checkbox" id="vid-queue"> Loop queue
+            </label>
+          </div>
+        </div>
+          </div>
+          <!-- Clock pinned to the bottom of the preview panel. -->
+          <div class="ph-clock" title="Philippine Standard Time (UTC+8) — ticks every second">
+            <span class="ph-clock-date" id="ph-date">—</span>
+            <span class="ph-clock-time" id="ph-time">—:—:— —</span>
+            <span class="ph-clock-elapsed" title="Time since the service started">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 1.5"/><path d="M9 2.5h6"/><path d="M12 2.5V5"/></svg>
+              <b id="ph-elapsed">0:00:00</b>
+              <button type="button" class="ph-reset" id="ph-elapsed-reset" title="Reset the service timer" aria-label="Reset the service timer">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ the Countdown tab (?countdown=1) =====================
+           The timer studio mounts here (built by present.js from
+           #countdown-template with cdp-* ids); the setlist and slides columns
+           step aside while it is shown, and the preview rail stays. -->
+      <div id="countdown-page" hidden>
+        <div class="cd-complete" id="cd-complete" hidden>
+          <svg class="cd-complete-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.8 12.4 2.7 2.7 5.7-5.9" fill="none" stroke="#08210f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="cd-complete-txt">
+            <b>Countdown Complete</b>
+            <span>The timer has ended. Reset to configure a new countdown.</span>
+          </div>
+          <button type="button" class="btn cd-complete-reset" id="cd-complete-reset">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Reset
+          </button>
+        </div>
+        <div class="cd-live-bar">
+          <span class="cd-live-tag">Remaining</span>
+          <b class="cd-live-time" id="cd-live-time">—:—</b>
+          <div class="cd-live-progress" id="cd-live-progress" title="How much of the clock is spent"><i id="cd-live-fill"></i></div>
+          <div class="cd-adjust" id="cd-adjust" aria-label="Adjust the clock">
+            <button type="button" class="btn small" data-cd-adjust="-30" title="30 seconds less">-0:30</button>
+            <button type="button" class="btn small" data-cd-adjust="-60" title="1 minute less">-1:00</button>
+            <button type="button" class="btn small" data-cd-adjust="60" title="1 minute more">+1:00</button>
+            <button type="button" class="btn small" data-cd-adjust="300" title="5 minutes more">+5:00</button>
+          </div>
+        </div>
+        <div class="cd-lock-banner" id="cd-lock-banner" hidden>Settings are locked while the countdown is live — press Stop to edit.</div>
+        <div class="cd-studio-host" id="cd-studio-host"></div>
+      </div>
+
+      <!-- ============ the Scripture tab (?scripture=1) =====================
+           The three-column Bible browser: books, chapters, verses. It takes
+           the whole control row, so the setlist, slides and preview rail step
+           aside while it is open. -->
+      <div id="scripture-page" hidden>
+        <div class="scr-topbar">
+          <select id="scr-version" class="scr-version" aria-label="Bible version"></select>
+          <label class="scr-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <input id="scr-search" type="search" placeholder="Search by reference or verse text..." autocomplete="off" spellcheck="false">
+          </label>
+          <div class="scr-top-actions">
+            <div class="scr-modes" id="scr-modes" role="group" aria-label="Scripture view">
+              <button type="button" data-scr-mode="standard">Standard</button>
+              <button type="button" data-scr-mode="browser">Browser</button>
+            </div>
+            <button type="button" class="scr-icon-btn" id="scr-format-btn" title="Scripture formatting" aria-haspopup="dialog" aria-controls="scr-format-overlay">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h2a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.5-3.3H19a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/><circle cx="17" cy="11" r="1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="scr-crumbs" id="scr-crumbs">
+          <button type="button" class="scr-crumb-btn scr-crumb-home" id="scr-crumb-books">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Books</span>
+          </button>
+          <span class="scr-crumb-sep" id="scr-crumb-sep-book" hidden>›</span>
+          <button type="button" class="scr-crumb-btn" id="scr-crumb-book" hidden>—</button>
+          <span class="scr-crumb-sep" id="scr-crumb-sep-chapter" hidden>›</span>
+          <button type="button" class="scr-crumb-btn" id="scr-crumb-chapter" hidden>Chapter —</button>
+          <button type="button" class="scr-history" id="scr-history" title="Recent passages" aria-expanded="false" aria-controls="scr-recent">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+            <b id="scr-history-count">0</b>
+          </button>
+        </div>
+
+        <section class="scr-recent" id="scr-recent" hidden aria-label="Recent passages">
+          <header class="scr-recent-head">
+            <b>RECENT PASSAGES</b>
+            <button type="button" class="scr-recent-clear" id="scr-recent-clear">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+              Clear
+            </button>
+          </header>
+          <div class="scr-recent-list" id="scr-recent-list"></div>
+        </section>
+
+        <div class="scr-columns" id="scr-columns">
+          <section class="scr-col scr-books">
+            <header class="scr-col-head"><b>BOOKS</b><span id="scr-book-count">66</span></header>
+            <label class="scr-filter">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+              <input id="scr-book-filter" type="search" placeholder="Filter books..." autocomplete="off" spellcheck="false">
+            </label>
+            <div class="scr-tabs" id="scr-testament">
+              <button type="button" class="on" data-testament="all">All <b>66</b></button>
+              <button type="button" data-testament="old">Old Testament <b>39</b></button>
+              <button type="button" data-testament="new">New Testament <b>27</b></button>
+            </div>
+            <div class="scr-book-list" id="scr-book-list"></div>
+          </section>
+
+          <section class="scr-col scr-chapters">
+            <header class="scr-col-head"><b id="scr-chapter-book">CHAPTERS</b><span id="scr-chapter-count">0</span></header>
+            <div class="scr-chapter-grid" id="scr-chapter-grid"></div>
+          </section>
+
+          <section class="scr-col scr-reader">
+            <header class="scr-col-head scr-reader-head">
+              <b id="scr-reader-title">VERSE</b>
+              <span class="scr-hint">Click = select · Ctrl = multi · Shift = range · ↑↓ = move · Enter = send</span>
+            </header>
+            <div class="scr-chapter-nav">
+              <button type="button" id="scr-prev" title="Previous chapter" aria-label="Previous chapter"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <b id="scr-chapter-label">—</b>
+              <button type="button" id="scr-next" title="Next chapter" aria-label="Next chapter"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="scr-verses" id="scr-verses">
+              <div class="scr-empty">Select a chapter to view verses.</div>
+            </div>
+            <footer class="scr-foot">
+              <span class="scr-selected" id="scr-selected">No verses selected</span>
+              <button type="button" class="btn ghost small" id="scr-clear">Clear</button>
+              <button type="button" class="btn small" id="scr-add" disabled><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add to presentation</button>
+              <button type="button" class="btn primary small" id="scr-send" disabled>Send to Output</button>
+            </footer>
+          </section>
+        </div>
+
+        <!-- The floating Scripture Formatting panel: typography, colours,
+             backdrop and verse display for the projected passage, with a
+             live preview. Opened from the palette button above. -->
+        <div id="scr-format-overlay" class="scr-format-overlay" hidden>
+          <section class="scr-format-panel" id="scr-format-panel" role="dialog" aria-modal="true" aria-labelledby="scr-format-title">
+            <header class="scr-format-head" id="scr-format-drag">
+              <h2 id="scr-format-title">Scripture Formatting</h2>
+              <button type="button" class="scr-format-close" id="scr-format-close" aria-label="Close">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </header>
+
+            <div class="scr-format-body">
+              <div class="scr-format-controls">
+                <section class="scr-fmt-group">
+                  <h3>Core styling</h3>
+
+                  <div class="scr-fmt-card">
+                    <div class="scr-fmt-label">BACKGROUND</div>
+                    <div class="scr-fmt-colorline">
+                      <span class="scr-fmt-chip" id="scr-fmt-bg-chip"></span>
+                      <code id="scr-fmt-bg-hex">#1a1a1a</code>
+                      <input type="color" id="scr-fmt-bg-color" value="#1a1a1a" title="Background colour" aria-label="Background colour">
+                      <button type="button" class="scr-fmt-link" id="scr-fmt-bg-clear" title="Use the normal background again">Clear</button>
+                    </div>
+                    <div class="scr-fmt-swatches" id="scr-fmt-bg-swatches"></div>
+                    <div class="scr-fmt-row">
+                      <button type="button" class="scr-fmt-ghost" id="scr-fmt-bg-gradient">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+                        Gradient
+                      </button>
+                      <button type="button" class="scr-fmt-ghost" id="scr-fmt-bg-media">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-8 9"/></svg>
+                        Media
+                      </button>
+                    </div>
+                    <div class="scr-fmt-gradient-pop" id="scr-fmt-gradient-pop" hidden></div>
+                    <div class="scr-fmt-media-pop" id="scr-fmt-media-pop" hidden></div>
+                  </div>
+
+                  <div class="scr-fmt-card scr-fmt-two">
+                    <label class="scr-fmt-field">
+                      <span>FONT FAMILY</span>
+                      <select id="scr-fmt-font"></select>
+                    </label>
+                    <label class="scr-fmt-field">
+                      <span>FONT SIZE</span>
+                      <select id="scr-fmt-size"></select>
+                    </label>
+                  </div>
+
+                  <div class="scr-fmt-card">
+                    <div class="scr-fmt-label">TEXT COLOR</div>
+                    <div class="scr-fmt-colorline">
+                      <span class="scr-fmt-chip" id="scr-fmt-color-chip"></span>
+                      <code id="scr-fmt-color-hex">#ffffff</code>
+                      <input type="color" id="scr-fmt-color" value="#ffffff" title="Text colour" aria-label="Text colour">
+                    </div>
+                    <div class="scr-fmt-swatches" id="scr-fmt-color-swatches"></div>
+                  </div>
+                </section>
+
+                <section class="scr-fmt-group">
+                  <h3>Layout and output</h3>
+
+                  <div class="scr-fmt-card scr-fmt-two">
+                    <div class="scr-fmt-field">
+                      <span>TEXT ALIGNMENT</span>
+                      <div class="scr-fmt-seg" data-fmt="align">
+                        <button type="button" data-value="left" title="Left" aria-label="Text align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+                        <button type="button" data-value="center" title="Center" aria-label="Text align center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+                        <button type="button" data-value="right" title="Right" aria-label="Text align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+                        <button type="button" data-value="justify" title="Justified" aria-label="Text align justified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+                      </div>
+                    </div>
+                    <div class="scr-fmt-field">
+                      <span>REFERENCE ALIGNMENT</span>
+                      <div class="scr-fmt-seg" data-fmt="refAlign">
+                        <button type="button" data-value="left" title="Left" aria-label="Reference align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+                        <button type="button" data-value="center" title="Center" aria-label="Reference align center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+                        <button type="button" data-value="right" title="Right" aria-label="Reference align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="scr-fmt-card scr-fmt-two">
+                    <div class="scr-fmt-field">
+                      <span>VERTICAL POSITION</span>
+                      <div class="scr-fmt-seg" data-fmt="position">
+                        <button type="button" data-value="top" title="Top of the screen">Top</button>
+                        <button type="button" data-value="center" title="Middle of the screen">Middle</button>
+                        <button type="button" data-value="bottom" title="Bottom of the screen">Bottom</button>
+                      </div>
+                    </div>
+                    <div class="scr-fmt-field">
+                      <span>REFERENCE POSITION</span>
+                      <div class="scr-fmt-seg" data-fmt="headPos">
+                        <button type="button" data-value="top">Above words</button>
+                        <button type="button" data-value="bottom">Below words</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="scr-fmt-card">
+                    <div class="scr-fmt-label">TEXT SHADOW</div>
+                    <div class="scr-fmt-seg wide" data-fmt="shadow">
+                      <button type="button" data-value="none">None</button>
+                      <button type="button" data-value="soft">Soft</button>
+                      <button type="button" data-value="strong">Strong</button>
+                    </div>
+                  </div>
+
+                  <div class="scr-fmt-card">
+                    <div class="scr-fmt-label">TEXT GLOW</div>
+                    <div class="scr-fmt-seg wide" data-fmt="glow">
+                      <button type="button" data-value="none">None</button>
+                      <button type="button" data-value="soft">Soft</button>
+                      <button type="button" data-value="medium">Medium</button>
+                      <button type="button" data-value="strong">Strong</button>
+                    </div>
+                    <div class="scr-fmt-label">GLOW COLOR</div>
+                    <div class="scr-fmt-colorline">
+                      <span class="scr-fmt-chip" id="scr-fmt-glow-chip"></span>
+                      <code id="scr-fmt-glow-hex">#ffffff</code>
+                      <input type="color" id="scr-fmt-glow-color" value="#ffffff" title="Glow colour" aria-label="Glow colour">
+                    </div>
+                  </div>
+
+                  <div class="scr-fmt-card scr-fmt-two">
+                    <label class="scr-fmt-field">
+                      <span>OUTLINE</span>
+                      <select id="scr-fmt-outline" title="Text outline stroke width">
+                        <option value="0px">0px</option>
+                        <option value="8px">8px</option>
+                        <option value="16px">16px</option>
+                        <option value="24px">24px</option>
+                        <option value="32px">32px</option>
+                        <option value="48px">48px</option>
+                      </select>
+                    </label>
+                    <label class="scr-fmt-field">
+                      <span>STROKE</span>
+                      <span class="scr-fmt-colorline">
+                        <span class="scr-fmt-chip" id="scr-fmt-stroke-chip"></span>
+                        <code id="scr-fmt-stroke-hex">#000000</code>
+                        <input type="color" id="scr-fmt-stroke-color" value="#000000" title="Outline stroke colour" aria-label="Outline stroke colour">
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="scr-fmt-card">
+                    <label class="scr-fmt-field">
+                      <span>MAX LINES PER SLIDE</span>
+                      <select id="scr-fmt-max-lines">
+                        <option value="0">Auto (shrink to fit)</option>
+                        <option value="1">1 line</option>
+                        <option value="2">2 lines</option>
+                        <option value="3">3 lines</option>
+                        <option value="4">4 lines</option>
+                        <option value="5">5 lines</option>
+                      </select>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="scr-fmt-group">
+                  <h3>Verse display</h3>
+
+                  <div class="scr-fmt-card">
+                    <div class="scr-fmt-label">TEXT CASE</div>
+                    <div class="scr-fmt-seg wide" data-fmt="case" role="group" aria-label="Scripture text case">
+                      <button type="button" data-value="original">Original</button>
+                      <button type="button" data-value="upper">UPPER</button>
+                      <button type="button" data-value="lower">lower</button>
+                      <button type="button" data-value="sentence">Sentence</button>
+                      <button type="button" data-value="title">Title</button>
+                    </div>
+                  </div>
+
+                  <div class="scr-fmt-card scr-fmt-toggle">
+                    <div class="scr-fmt-toggle-copy">
+                      <b>Hide Bible version on output</b>
+                      <span>Leave the version name off the reference, e.g. Joshua 11:5.</span>
+                    </div>
+                    <label class="scr-fmt-switch">
+                      <input type="checkbox" id="scr-fmt-hide-version">
+                      <span class="scr-fmt-track" aria-hidden="true"></span>
+                    </label>
+                  </div>
+
+                  <div class="scr-fmt-card scr-fmt-toggle">
+                    <div class="scr-fmt-toggle-copy">
+                      <b>Display verse number on each verse</b>
+                      <span>Show a small number before each verse.</span>
+                    </div>
+                    <label class="scr-fmt-switch">
+                      <input type="checkbox" id="scr-fmt-verse-numbers">
+                      <span class="scr-fmt-track" aria-hidden="true"></span>
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="scr-format-preview-wrap">
+                <h3>Live preview</h3>
+                <p>Check the composition before pushing it live.</p>
+                <div class="scr-format-preview" id="scr-format-preview">
+                  <div class="scr-format-preview-bg" id="scr-format-preview-bg"></div>
+                  <div class="scr-format-preview-words" id="scr-format-preview-words">Sample Text</div>
+                  <div class="scr-format-preview-ref" id="scr-format-preview-ref">Joshua 11:5 (KJV)</div>
+                </div>
+              </aside>
+            </div>
+
+            <footer class="scr-format-foot">
+              <span class="scr-format-summary" id="scr-format-summary">Default font, 48px</span>
+              <button type="button" class="btn primary" id="scr-format-apply">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>
+                Apply to Output
+              </button>
+            </footer>
+          </section>
+        </div>
+      </div>
+
+      <!-- ============ the Stage Display tab (?stage-settings=1) ============
+           The settings that used to be a floating dialog, as a page of their
+           own beside a live preview of the stage panel. -->
+      <div id="stage-settings-page" hidden>
+        <div class="stage-set-grid">
+          <div class="stage-set-col">
+            <div class="card stage-set-card">
+              <h2>Stage Display Output</h2>
+              <div class="stage-set">
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Send the stage view to</span>
+                  <span class="stage-set-out">
+                    <select id="stage-page-screen" aria-label="Screen for the stage display">
+                      <option value="">Auto (detect display)</option>
+                    </select>
+                    <button type="button" class="btn primary small" id="stage-page-open">Open</button>
+                  </span>
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Add another stage screen</span>
+                  <span class="stage-set-out">
+                    <select id="stage-page-extra-screen" aria-label="Screen for an additional stage display"></select>
+                    <button type="button" class="btn small" id="stage-page-add-screen">Add screen</button>
+                  </span>
+                </div>
+                <div class="stage-set-row" id="stage-page-extra-row" hidden>
+                  <span class="stage-set-label">Open stage screens</span>
+                  <span class="stage-set-out" id="stage-page-extra-list"></span>
+                </div>
+                <p class="hint" id="stage-page-hint">A private view for the worship leader: current words, up next and clock, on a screen the congregation never sees.</p>
+              </div>
+            </div>
+
+            <div class="card stage-set-card">
+              <h2>Appearance</h2>
+              <div class="stage-set">
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Font Size</span>
+                  <div class="stage-seg" id="stage-page-font" role="group" aria-label="Font Size">
+                    <button type="button" class="stage-seg-btn" data-stage-font="small">Small</button>
+                    <button type="button" class="stage-seg-btn" data-stage-font="normal">Normal</button>
+                    <button type="button" class="stage-seg-btn" data-stage-font="large">Large</button>
+                    <button type="button" class="stage-seg-btn" data-stage-font="xlarge">X-Large</button>
+                  </div>
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Font Size for Lyrics <b id="stage-page-lyric-val">60</b></span>
+                  <input type="range" id="stage-page-lyric-size" min="24" max="140" step="2" value="60">
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Lyrics Case</span>
+                  <select id="stage-page-lyrics-case">
+                    <option value="sentence">Sentence</option>
+                    <option value="upper">UPPER CASE</option>
+                    <option value="lower">lower case</option>
+                  </select>
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Font Size for Scripture <b id="stage-page-scripture-val">60</b></span>
+                  <input type="range" id="stage-page-scripture-size" min="24" max="140" step="2" value="60">
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Scripture Case</span>
+                  <select id="stage-page-scripture-case">
+                    <option value="none">As written</option>
+                    <option value="sentence">Sentence</option>
+                    <option value="title">Title Case</option>
+                    <option value="upper">UPPER CASE</option>
+                    <option value="lower">lower case</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stage-set-card">
+              <h2>Layout</h2>
+              <div class="stage-set">
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Layout</span>
+                  <select id="stage-page-layout" aria-label="Stage layout">
+                    <option value="classic">Classic</option>
+                    <option value="current-next">Current + Next</option>
+                    <option value="lyrics">Lyrics</option>
+                    <option value="speaker">Speaker (notes)</option>
+                    <option value="worship">Worship leader</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Show</span>
+                  <div class="stage-toggle-grid" id="stage-page-toggles">
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-clock" checked> Clock</label>
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-timer" checked> Timer</label>
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-counter" checked> Slide count</label>
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-next" checked> Next slide</label>
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-labels" checked> Labels</label>
+                    <label class="check small"><input type="checkbox" id="stage-page-opt-notes"> Speaker notes</label>
+                  </div>
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Background opacity <b id="stage-page-bg-val">100%</b></span>
+                  <input type="range" id="stage-page-bg-opacity" min="0" max="100" step="5" value="100">
+                </div>
+                <div class="stage-set-row">
+                  <span class="stage-set-label">Text scale <b id="stage-page-scale-val">100%</b></span>
+                  <input type="range" id="stage-page-scale" min="70" max="140" step="5" value="100">
+                </div>
+                <p class="hint">Layouts only rearrange the stage screen; the audience output is never changed.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card stage-set-card stage-set-preview">
+            <h2>Preview</h2>
+            <div class="stage-preview-frame">
+              <iframe id="stage-preview-iframe" data-src="/present?stage=1" title="Stage Display preview"></iframe>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- The projector screen itself; only visible in ?output=1 mode. -->
+  <div id="output-root">
+    <div id="out-bg"></div>
+    <div id="out-text">
+      <div id="out-body"></div>
+    </div>
+    <div class="out-ref" id="out-ref"></div>
+    <div id="out-logo"></div>
+    <div id="out-countdown"><div class="cd-label"></div><div class="cd-sub"></div><div class="cd-time"></div></div>
+  </div>
+
+  <!-- Stage Display; only visible in ?stage=1 mode (CSS shows it).
+       One flush grid: current time (small) on top, then the header, the
+       counter and the NOW / NEXT panels with no gutters between cells. -->
+  <div id="stage-root">
+    <div class="stage-topline">
+      <span class="stage-clock" id="stage-clock">—:—:— —</span>
+    </div>
+    <header class="stage-head">
+      <span class="stage-head-left">
+        <span class="stage-service" id="stage-service">Stage Display</span>
+        <span class="stage-section" id="stage-section" hidden></span>
+      </span>
+      <span class="stage-head-right">
+        <span class="stage-live"><i></i>LIVE</span>
+        <span class="stage-elapsed" id="stage-elapsed" title="Service elapsed time">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 1.5"/><path d="M9 2.5h6"/><path d="M12 2.5V5"/></svg>
+          <b>0:00:00</b>
+        </span>
+        <button type="button" class="stage-fs" id="stage-fs" title="Fullscreen (F)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      </span>
+    </header>
+    <div class="stage-counter">
+      <b id="stage-count">0 / 0</b>
+      <span id="stage-sample"></span>
+    </div>
+    <main class="stage-main">
+      <section class="stage-current">
+        <div class="stage-now-label">
+          <span class="stage-now-tag">NOW</span>
+          <span class="stage-ref" id="stage-ref"></span>
+        </div>
+        <div class="stage-words" id="stage-words"></div>
+      </section>
+      <footer class="stage-next">
+        <div class="stage-next-label">NEXT</div>
+        <div class="stage-next-body" id="stage-next-body"></div>
+      </footer>
+      <footer class="stage-notes" id="stage-notes" hidden>
+        <div class="stage-next-label">NOTES</div>
+        <div class="stage-notes-body" id="stage-notes-body"></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Floating MP3 player (Settings ▸ Audio ▸ Enable MP3 widget): a local
+       playlist player that stays on the Presentation tab only. Collapsed it
+       is the small pill at the bottom; music.js drives it. -->
+  <div id="mp3-widget" class="mp3-widget" hidden aria-label="MP3 player">
+    <div class="mp3-bar">
+      <button type="button" class="mp3-btn mp3-grip" data-mp3="drag" title="Drag MP3 player" aria-label="Drag MP3 player">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5.5" r="1.7"/><circle cx="15" cy="5.5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18.5" r="1.7"/><circle cx="15" cy="18.5" r="1.7"/></svg>
+      </button>
+      <button type="button" class="mp3-btn" data-mp3="add" title="Add MP3 files" aria-label="Add MP3 files">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="mp3-btn mp3-main" data-mp3="play" title="Play" aria-label="Play or pause">
+        <span data-mp3-icon="play"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg></span>
+      </button>
+      <button type="button" class="mp3-btn mp3-main" data-mp3="mute" title="Mute" aria-label="Mute or unmute">
+        <span data-mp3-icon="sound"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.4 5.7a9 9 0 0 1 0 12.6"/></svg></span>
+      </button>
+      <div class="mp3-now">
+        <div class="mp3-title" id="mp3-title" title="">No track loaded</div>
+        <div class="mp3-sub" id="mp3-sub">0 / 0 · 0:00 / 0:00</div>
+      </div>
+      <div class="mp3-transport">
+        <button type="button" class="mp3-btn" data-mp3="prev" title="Previous track" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 5.8v12.4a.8.8 0 0 1-1.2.68L8.6 12.68a.8.8 0 0 1 0-1.36l9.7-6.2a.8.8 0 0 1 1.2.68z"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="next" title="Next track" aria-label="Next track">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="16.9" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 5.8v12.4a.8.8 0 0 0 1.2.68l9.7-6.2a.8.8 0 0 0 0-1.36l-9.7-6.2a.8.8 0 0 0-1.2.68z"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="repeat-all" title="Repeat playlist" aria-label="Repeat playlist" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="repeat-one" title="Repeat one track" aria-label="Repeat one track" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/><text x="11" y="15.8" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none">1</text></svg>
+        </button>
+        <button type="button" class="mp3-btn danger" data-mp3="clear" title="Clear playlist" aria-label="Clear playlist">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+        <button type="button" class="mp3-btn" data-mp3="collapse" title="Collapse MP3 player" aria-label="Collapse MP3 player" aria-expanded="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mp3-seekrow">
+      <span class="mp3-time" id="mp3-cur">0:00</span>
+      <input type="range" id="mp3-seek" class="slider mp3-seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="mp3-time" id="mp3-dur">0:00</span>
+      <input type="range" id="mp3-vol" class="slider mp3-vol" min="0" max="100" value="100" aria-label="Volume">
+    </div>
+    <div class="mp3-playlist" id="mp3-playlist" role="listbox" aria-label="MP3 playlist"></div>
+    <input type="file" id="mp3-files" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" multiple hidden>
+    <audio id="mp3-audio" preload="metadata"></audio>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script src="/static/js/api.js?v=26"></script>
+  <script src="/static/js/app.js?v=48"></script>
+  <script src="/static/js/nav.js?v=1"></script>
+  <script src="/static/js/shortcuts.js?v=2"></script>
+  <script src="/static/js/settings.js?v=36"></script>
+  <script src="/static/js/settings-panel.js?v=3"></script>
+  <script src="/static/js/editors.js?v=29"></script>
+  <script src="/static/js/autocomplete.js?v=18"></script>
+  <script src="/static/js/song-editor.js?v=31"></script>
+  <script src="/static/js/clock.js?v=2"></script>
+  <script src="/static/js/countdown-template.js?v=10"></script>
+  <script src="/static/js/present.js?v=224"></script>
+  <script src="/static/js/panels.js?v=13"></script>
+  <script src="/static/js/music.js?v=6"></script>
+</body>
+</html>
+
+
+
+
+
+
+
